@@ -92,6 +92,9 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
+const VERSION = '2.6.0'; // keep in step with version.json and NAME in sw.js
+let newest = '';
+const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
 const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().catch(() => 'none'); render(); } };
 async function connect(){
@@ -368,9 +371,10 @@ const SH = {
  ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
  ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}<label class="sw"><input type="checkbox" name="kicks" value="1"${s.noKicks ? '' : ' checked'}> Show the kick counter</label>${foot('Save')}
  <h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
- <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
+ <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p><button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
  <h3>Your account</h3><button class="btn alt full" type="button" data-a="sheet" data-v="pw">Change my password</button><button class="btn txt" type="button" data-a="signout">Sign out of this phone</button>
- <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, medicines, requests, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p></form>`; },
+ <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, medicines, requests, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
+ <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button></form>`; },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
  tourmenu: () => `<div class="in">${head('Practice mode')}<p>Try things with made-up entries. Nothing you do here is saved, and you can leave any time.</p>${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${t.name}</button><p class="mute" style="text-align:center;margin-top:-8px">${t.sub}</p>`).join('')}<button class="btn txt" data-a="play">Let me tap around on my own</button></div>`,
@@ -484,6 +488,14 @@ const A = {
  async more(){ daysShown += 3; const m = ym(Date.now() - daysShown * DAY); if (db && !demo) { let x = ym(Date.now()); while (x > m) { x = prevYm(x); watchMonth(x); } } render(); },
  async copy(){ const t = 'Isabella, recent days\nDay: feeds, wet, dirty\n' + week().map(x => `${x.n}: ${x.f}, ${x.w}, ${x.d}`).join('\n'); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch { toast('Copying isn’t allowed here. Show them this screen.'); } },
  async alerts(){ toast('Turning on…'); const e = await cloud.alertsOn(); toast(e || 'Alerts are on'); LS.set('mi-noalerts', null); checkAlerts(); if (dlg.open) close(); },
+ async testalert(v, j, b){ b.disabled = true; const e = await cloud.alertsOn(); b.disabled = false; toast(e || 'Test sent. It should pop up in a few seconds.'); },
+ async checkupdate(x, j, b){
+  b.disabled = true; b.textContent = 'Checking…'; let v = null; try { v = await cloud.latest(); } catch {}
+  b.disabled = false; newest = v && isNewer(v, VERSION) ? v : '';
+  b.dataset.a = newest ? 'getupdate' : 'checkupdate'; b.textContent = newest ? `Update to ${newest}` : 'Check for updates';
+  const p = $('#ver'); if (p) p.textContent = !v ? `Couldn’t check. Are you online? You have version ${VERSION}.` : newest ? `Version ${newest} is ready. You have ${VERSION}.` : `You’re up to date with version ${VERSION}.`;
+ },
+ async getupdate(v, j, b){ b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
  noalerts(){ LS.set('mi-noalerts', '1'); render(); }, reload(){ location.reload(); }, signout(){ open('signout'); }, reallyout(){ cloud.logout(); },
  tourmenu(){ open('tourmenu'); }, tour(k){ startTour(k); },
  play(){ close(); const r = demo?.role || role() || 'mama', ph = demo ? after() : (S().phase === 'after'); seed(ph ? 'after' : 'before', r); tour = null; tab = 'today'; render(); scrollTo(0, 0); },
@@ -491,7 +503,7 @@ const A = {
  leave(){ demo = null; tour = null; DM.clear(); close(); tab = 'today'; $('#toast').textContent = ''; render(); scrollTo(0, 0); },
  next(){ step(1); }, back(){ step(-1); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); });
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
@@ -558,4 +570,5 @@ function spot(){
 
 /* ---------- start ---------- */
 render(); connect();
+{ const up = LS.get('mi-upd'); if (up) { LS.set('mi-upd', null); toast(isNewer(up, VERSION) ? 'The update isn’t ready yet. Try again in a minute.' : `Updated to version ${VERSION}`); } }
 }
