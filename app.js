@@ -22,7 +22,7 @@ const P = {
  home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z', timer:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
  book:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M12 7.5c-1.500-1.500-3.500 0-2 1.700l2 1.800 2-1.800c1.500-1.700-.5-3.200-2-1.700z',
  heart:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', bottle:'M9 9h6l1 3v8a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-8zM9.500 9V6h5v3M11 6V4a1 1 0 0 1 2 0v2M8 15h4',
- diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+ diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', star:'M12 2.4L14.53 8.52L21.13 9.03L16.09 13.33L17.64 19.77L12 16.3L6.36 19.77L7.91 13.33L2.87 9.03L9.47 8.52z',
  alert:'M12 4l9 16H3zM12 10v4M12 17h.01', x:'M6 6l12 12M18 6L6 18', check:'M5 13l4 4L19 7', phone:'M6 3h4l1 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 1v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
  water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14', kick:'M7 4c3 0 3 5 3 8 0 2 6 1 8 4 1 2 0 4-2 4H8c-3 0-4-3-4-6 0-4 0-10 3-10z'
 };
@@ -43,7 +43,7 @@ const LISTN = {bag:'Hospital bag', todo:'To do', ask:'Questions to ask'};
 /* ---------- data: real store and practice store share one shape ---------- */
 const R = new Map(), DM = new Map();
 let db = null, uid = null, state = 'loading', late = false, tab = 'today', demo = null, tour = null;
-let daysShown = 2, seg = null, kicks = null, busyNeeds = new Set();
+let daysShown = 2, seg = null, from = null, kicks = null, busyNeeds = new Set();
 const ok = new Set(), months = new Set(), queue = {};
 try { kicks = JSON.parse(LS.get('mi-kicks')); } catch {}
 const D = () => demo ? DM : R;
@@ -54,6 +54,7 @@ const S = () => get('settings/main') || {};
 const role = () => demo ? demo.role : (LS.get('mi-role') || get(me())?.role || null);
 const after = () => S().phase === 'after';
 const mama = () => S().mama || 'Mom', mate = () => S().mate || 'Dad', Mate = mate;
+const mom = () => role() !== 'partner', your = () => mom() ? 'your' : 'her';
 const who = r => r === 'mama' ? mama() : Mate();
 const log = k => all('log', 3).filter(e => !k || e.k === k).sort((a, b) => b.t - a.t);
 const errText = e => ({quota_exceeded:'Storage is full. Remove some journal photos.', invalid_argument:'This account can’t save here yet. Try signing out and in again.', resource_exhausted:'Too many taps at once. Try again in a moment.'}[e?.code] || 'That didn’t save. Check the connection and try again.');
@@ -95,11 +96,11 @@ let alertsAre = '';
 const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().catch(() => 'none'); render(); } };
 async function connect(){
  if (!cloud) { state = 'offline'; return render(); }
- cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`));
+ cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !dlg.open && !document.activeElement?.matches('input,textarea'));
  let r; try { r = await cloud.start(); } catch { r = 'offline'; }
  if (r !== 'ok') { state = r; return render(); }
  db = cloud.db; uid = cloud.uid(); state = 'open'; checkAlerts();
- setTimeout(() => { if (!ok.has('settings/main')) { late = true; render(); } }, 10000);
+ setTimeout(() => { if (!ok.has('settings/main')) { late = true; render(); } }, navigator.onLine === false ? 50 : 10000);
  sub(db.doc('settings/main'), 'settings/main', true);
  sub(db.doc('live/now'), 'live/now', true);
  sub(db.doc(me()), me(), true);
@@ -131,7 +132,7 @@ const call = (label, n, blank) => tel(n) ? `<a class="btn full" href="tel:${esc(
 
 /* ---------- views ---------- */
 const hero = (title, sub, small) => `<div class="hero${small ? ' small' : ''}">${small ? '' : `<svg class="bow" viewBox="0 0 400 252" aria-hidden="true"><use href="#half" width="200" height="250"/><g transform="translate(400 0) scale(-1 1)"><use href="#half" width="200" height="250"/></g><rect x="180" y="48" width="40" height="46" rx="15" fill="url(#sat)"/><path d="M190 56C187 66 187 78 191 87M203 54C206 66 206 78 202 90" stroke="var(--b3)" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".6"/><use href="#rose" x="18" y="112" width="56" height="56"/><use href="#rose" x="326" y="112" width="56" height="56"/></svg>`}<div class="${small ? '' : 'txt'}"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div><div class="lace"></div>`;
-const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Hello, night owl' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+const hello = () => { const h = new Date().getHours(); return h < 5 ? 'Hello, night owl' : h < 12 ? 'Good\u00a0morning' : h < 18 ? 'Good\u00a0afternoon' : 'Good\u00a0evening'; };
 
 function needsCard(){
  const open = log('need').filter(e => e.by === 'mama' && e.s < 2 && Date.now() - e.t < DAY);
@@ -199,9 +200,9 @@ function timer(){
  return hero('Contractions', '', 1) + `<main><section class="card" id="ctimer"><button class="big${c ? ' run' : ''}" id="t-con" data-a="con">${c ? `<b data-el="${c}"></b>Tap when it ends` : 'Tap when<br>one starts'}</button>
  ${c ? '<button class="btn txt" data-a="conx">Cancel, it wasn’t one</button>' : ''}
  <div class="stats"><div><b>${hr.length}</b><span>in the last hour</span></div><div><b>${hr.length ? mmss(avg(hr.map(e => e.end - e.t))) : '–'}</b><span>usual length</span></div><div><b>${gaps.length ? dur(avg(gaps)).replace('just now', '<1 min') : '–'}</b><span>start to start</span></div></div></section>
- <section class="card rose" id="when"><h2>When to call</h2>${S().whenCall ? `<p class="entry">${esc(S().whenCall)}</p>` : '<p>Ask her provider when to call about contractions, then write it here in their words.</p>'}<button class="btn txt" data-a="sheet" data-v="settings">${S().whenCall ? 'Change this' : 'Write it down'}</button>${call('Labor and delivery', S().ldPhone, 'Add the labor and delivery number')}<p class="mute">Call right away, whatever the timer says, if her water breaks, there’s bleeding like a period, Isabella is moving less than usual, or something feels wrong.</p></section>
- <section class="card"><h2>Today’s contractions</h2>${rows(sess.slice(0, 30), 'None timed yet.')}</section>
- ${S().noKicks || after() ? '' : `<section class="card soft" id="kicks"><h2>Isabella’s kicks</h2>${k ? `<p>Counting for <b data-el="${k.t}"></b></p><button class="btn full" data-a="kick" style="min-height:84px;font-size:20px">${ic('kick')} Felt one: ${k.n}</button><div class="row sp"><button class="btn txt" data-a="kickx">Discard</button><button class="btn alt" data-a="kicksave">Finish and save</button></div>` : `<p>Only if her provider asked for it.</p><button class="btn full" data-a="kick0">${ic('kick')} Start counting</button>`}<p class="mute">There’s no single normal number. If Isabella is moving less than usual for her, call now. Don’t wait to finish a count.</p>${log('kick').length ? rows(log('kick').slice(0, 3), '') : ''}</section>`}</main>`;
+ <section class="card rose" id="when"><h2>When to call</h2>${S().whenCall ? `<p class="entry">${esc(S().whenCall)}</p>` : `<p>Ask ${your()} provider when to call about contractions, then write it here in their words.</p>`}<button class="btn txt" data-a="sheet" data-v="settings">${S().whenCall ? 'Change this' : 'Write it down'}</button>${call('Labor and delivery', S().ldPhone, 'Add the labor and delivery number')}<p class="mute">Call right away, whatever the timer says, if ${your()} water breaks, there’s bleeding like a period, Isabella is moving less than usual, or something feels wrong.</p></section>
+ <section class="card"><h2>Last 24 hours</h2>${rows(sess.slice(0, 30), 'None timed yet.')}</section>
+ ${S().noKicks || after() ? '' : `<section class="card soft" id="kicks"><h2>Isabella’s kicks</h2>${k ? `<p>Counting for <b data-el="${k.t}"></b></p><button class="btn full" data-a="kick" style="min-height:84px;font-size:20px">${ic('kick')} Felt one: ${k.n}</button><div class="row sp"><button class="btn txt" data-a="kickx">Discard</button><button class="btn alt" data-a="kicksave">Finish and save</button></div>` : `<p>Only if ${your()} provider asked for it.</p><button class="btn full" data-a="kick0">${ic('kick')} Start counting</button>`}<p class="mute">There’s no single normal number. If Isabella is moving less than usual for her, call now. Don’t wait to finish a count.</p>${log('kick').length ? rows(log('kick').slice(0, 3), '') : ''}</section>`}</main>`;
 }
 
 function items(l){
@@ -212,7 +213,7 @@ function items(l){
 }
 function lists(){
  const tabs = after() ? ['ask', 'todo'] : ['bag', 'todo', 'ask'], cur = tabs.includes(seg) ? seg : tabs[0];
- return hero('Little lists', '', 1) + `<main><div class="seg wide">${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${LISTN[t].replace('Questions to ask', 'Questions').replace('Hospital bag', 'Bag')}</button>`).join('')}</div>
+ return hero('Little lists', '', 1) + `<main>${after() ? `<button class="btn alt wide" data-a="tab" data-v="recovery">Back to recovery</button>` : ''}<div class="seg wide">${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${LISTN[t].replace('Questions to ask', 'Questions').replace('Hospital bag', 'Bag')}</button>`).join('')}</div>
  <section class="card wide" id="listc"><h2>${LISTN[cur]}</h2><ul class="list">${items(cur).map(i => `<li><button class="tick" data-a="tick" data-v="${esc(i.id)}" data-arg="${cur}" aria-pressed="${i.done}"><i>${ic('check')}</i><span>${esc(i.text)}</span></button><button class="e" data-a="sheet" data-v="item" data-arg="${cur}/${esc(i.id)}" aria-label="Edit ${esc(i.text)}">Edit</button></li>`).join('')}</ul><button class="btn alt full" data-a="sheet" data-v="item" data-arg="${cur}/">${ic('plus')} Add ${cur === 'ask' ? 'a question' : 'something'}</button></section></main>`;
 }
 
@@ -222,7 +223,7 @@ function isabella(){
  const d1 = Date.now() - DAY, L = log(), f = L.filter(e => e.k === 'feed' && e.how !== 'pump' && e.t > d1).length, w = L.filter(e => e.k === 'dia' && e.how !== 'dirty' && e.t > d1).length, d = L.filter(e => e.k === 'dia' && e.how !== 'wet' && e.t > d1).length;
  const nurse = L.find(e => e.k === 'feed' && ['left','right','both'].includes(e.how)), hist = L.filter(e => ['feed','dia'].includes(e.k) && e.t > new Date(new Date().setHours(0,0,0,0)).getTime() - (daysShown - 1) * DAY);
  return hero('Isabella', S().birthT ? `Born ${new Date(S().birthT).toLocaleDateString([], {month:'long', day:'numeric', year:'numeric'})} at ${clock(S().birthT)}` : '', 1) + `<main>
- <section class="card wide"><div class="stats"><div><b>${f}</b><span>feeds</span></div><div><b>${w}</b><span>wet</span></div><div><b>${d}</b><span>dirty</span></div></div><p class="mute" style="text-align:center">In the last 24 hours${nurse ? `. Last nursed on ${nurse.how === 'both' ? 'both sides' : `the ${nurse.how}`}` : ''}</p>
+ <section class="card wide"><div class="stats"><div><b>${f}</b><span>${f === 1 ? 'feed' : 'feeds'}</span></div><div><b>${w}</b><span>wet</span></div><div><b>${d}</b><span>dirty</span></div></div><p class="mute" style="text-align:center">In the last 24 hours${nurse ? `. Last nursed on ${nurse.how === 'both' ? 'both sides' : `the ${nurse.how}`}` : ''}</p>
  <div class="row"><button class="btn" style="flex:1" data-a="sheet" data-v="feed">${ic('bottle')} Feed</button><button class="btn" style="flex:1" data-a="sheet" data-v="dia">${ic('diaper')} Diaper</button></div></section>
  <section class="card"><h2>For the pediatrician</h2><table><thead><tr><th>Day</th><th>Feeds</th><th>Wet</th><th>Dirty</th></tr></thead><tbody>${week().map(x => `<tr><td>${esc(x.n)}</td><td>${x.f}</td><td>${x.w}</td><td>${x.d}</td></tr>`).join('')}</tbody></table><button class="btn alt full" data-a="copy">Copy this week</button>${call('Pediatrician', S().pedPhone, 'Add the pediatrician’s number')}</section>
  <section class="card"><h2>Feeds and diapers</h2>${rows(hist, 'Nothing logged in these days.')}<button class="btn alt full" data-a="more">Show earlier days</button></section></main>`;
@@ -242,8 +243,8 @@ function recovery(){
  return hero(mine ? 'Your recovery' : `${mama()}’s recovery`, '', 1) + `<main>
  <section class="card" id="moodc"><h2>Mood, last two weeks</h2>${any ? moodChart(moods) : `<p class="mute">${mine ? 'Your check-ins will show here. Days you skip just stay blank.' : `Moods are private unless ${esc(mama())} shares them.`}</p>`}${mine ? `<p class="mute">The app shows this only to you. A mood is shared only when you tick the box on that check-in.</p><button class="btn full" data-a="sheet" data-v="checkin">${ic('heart')} Check in</button>` : ''}</section>
  <section class="card" id="medc"><h2>Medicines</h2>${meds.length ? `<ul class="list">${meds.map(m => { const l = log('med').find(e => e.mid === m._p.split('/')[1]); return `<li><div class="g"><b>${esc(m.name)}</b>${m.dose ? `, ${esc(m.dose)}` : ''}<small>${l ? `Last taken ${esc(stamp(l.t))}` : 'Not taken yet'}${m.every && l ? `. Your spacing: ${esc(stamp(l.t + m.every * HR))} or later` : ''}</small></div><button class="e" data-a="sheet" data-v="medset" data-arg="${esc(m._p)}" aria-label="Edit ${esc(m.name)}">Edit</button></li>`; }).join('')}</ul>` : '<p class="mute">Add each medicine once, then log it with a tap.</p>'}<button class="btn full" data-a="sheet" data-v="med">${ic('pill')} Log medicine</button><p class="mute">Different medicines can share an ingredient, such as acetaminophen. Check labels, and ask a pharmacist if unsure.</p></section>
- <section class="card"><h2>${ty === 'csection' ? 'After a C-section' : ty === 'vaginal' ? 'After a vaginal birth' : 'Healing well'}</h2>${ty ? `<ul class="steps">${REC[ty].map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Choose the type of birth to see the right notes.</p>'}<button class="btn txt" data-a="sheet" data-v="born">${ty ? 'Change birth details' : 'Choose now'}</button></section>
- <section class="card rose"><h2>What your provider said</h2>${S().notes ? `<p class="entry">${esc(S().notes)}</p>` : '<p>Discharge instructions, follow-up dates, anything to remember. Theirs always beat general advice.</p>'}<button class="btn alt full" data-a="sheet" data-v="notes">${S().notes ? 'Change' : 'Write it down'}</button>${call('Provider', S().docPhone, 'Add the provider’s number')}<p class="mute">It’s usual to talk with a provider in the first 3 weeks and have a full checkup by 12 weeks.</p></section>
+ <section class="card"><h2>${ty === 'csection' ? 'After a C-section' : ty === 'vaginal' ? 'After a vaginal birth' : 'Healing well'}</h2>${ty && !mine ? `<p class="mute">Written for ${esc(mama())}, so you know what to expect.</p>` : ''}${ty ? `<ul class="steps">${REC[ty].map(x => `<li>${x}</li>`).join('')}</ul>` : '<p>Choose the type of birth to see the right notes.</p>'}<button class="btn txt" data-a="sheet" data-v="born">${ty ? 'Change birth details' : 'Choose now'}</button></section>
+ <section class="card rose"><h2>What ${your()} provider said</h2>${S().notes ? `<p class="entry">${esc(S().notes)}</p>` : '<p>Discharge instructions, follow-up dates, anything to remember. Theirs always beat general advice.</p>'}<button class="btn alt full" data-a="sheet" data-v="notes">${S().notes ? 'Change' : 'Write it down'}</button>${call('Provider', S().docPhone, 'Add the provider’s number')}<p class="mute">It’s usual to talk with a provider in the first 3 weeks and have a full checkup by 12 weeks.</p></section>
  <section class="card"><h2>Questions and to-dos</h2><p class="mute">${items('ask').filter(i => !i.done && i.own).slice(0, 2).map(i => esc(i.text)).join('<br>') || 'Jot things down before a visit.'}</p><button class="btn alt full" data-a="tab" data-v="lists">Open lists</button></section>
  <section class="card"><h2>Past check-ins</h2>${rows(log('in').slice(0, 7), 'None yet.')}</section></main>`;
 }
@@ -257,7 +258,7 @@ function journal(){
 function signs(){
  const a = after(), ul = x => `<ul class="steps">${x.map(i => `<li>${i}</li>`).join('')}</ul>`;
  return hero('Warning signs', 'If something feels wrong, call. You never need to be sure.', 1) + `<main>
- <section class="card wide" style="background:var(--deep);color:var(--ondeep)"><h2>Call 911 now</h2>${ul(['Chest pain, or trouble breathing','A seizure','Fainting, or bleeding that won’t slow down','Thoughts of hurting yourself or Isabella, when you might act on them', ...(a ? ['Isabella is struggling to breathe, looks blue, or won’t wake up'] : [])])}<a class="btn full" style="background:var(--card);color:var(--ink)" href="tel:911">${ic('phone')} Call 911</a><p>Say: “${a ? 'I just had a baby.' : 'I’m pregnant.'}” It changes how they help you.</p></section>
+ <section class="card wide" style="background:var(--deep);color:var(--ondeep)"><h2>Call 911 now</h2>${ul(['Chest pain, or trouble breathing','A seizure','Fainting, or bleeding that won’t slow down','Thoughts of hurting yourself or Isabella, when you might act on them', ...(a ? ['Isabella is struggling to breathe, looks blue, or won’t wake up'] : [])])}<a class="btn full" style="background:var(--card);color:var(--ink)" href="tel:911">${ic('phone')} Call 911</a><p>Say: “${mom() ? (a ? 'I just had a baby.' : 'I’m pregnant.') : (a ? 'She just had a baby.' : 'She’s pregnant.')}” It changes how they help ${mom() ? 'you' : 'her'}.</p></section>
  <section class="card"><h2>Mom: get care right away</h2>${ul([...(a ? ['Soaking a pad in an hour, or clots bigger than an egg','Discharge that smells bad','An incision or tear that’s red, open, oozing or more painful'] : ['Isabella has stopped moving or is moving less than usual','Bleeding like a period, or fluid leaking']),'A headache that won’t go away or keeps getting worse','Blurry vision, flashes of light or blind spots','A temperature of 100.4°F (38°C) or higher','Very swollen hands or face','Swelling, redness or pain in one leg or arm','Dizziness that keeps coming back','A racing or pounding heart','Severe belly pain that doesn’t stop','Can’t keep fluids down, or nothing to drink for 8 hours','Tiredness so strong that sleep doesn’t help'])}<p class="mute">These can happen up to a year after birth.</p>${a ? call('Provider', S().docPhone, 'Add the provider’s number') : call('Labor and delivery', S().ldPhone, 'Add the labor and delivery number')}</section>
  ${a ? `<section class="card"><h2>Isabella: call the pediatrician now</h2>${ul(['A temperature of 100.4°F (38°C) or higher, taken rectally. Under 3 months, this always needs a call right away','Hard to wake, or too sleepy to feed','Refusing several feeds in a row','Far fewer wet diapers than usual','Yellow skin or eyes','Forceful vomiting after more than one feed','Crying that nothing settles'])}<p class="mute">Don’t give fever medicine before talking to the doctor.</p>${call('Pediatrician', S().pedPhone, 'Add the pediatrician’s number')}</section>` : ''}
  <section class="card rose wide"><h2>Your heart matters too</h2><p>Feeling hopeless, constantly scared, or having frightening thoughts is a medical symptom and it’s treatable. Tell someone today.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">National Maternal Mental Health Hotline, day or night, free and confidential.</p><a class="btn alt full" href="tel:988">${ic('phone')} In a crisis, call or text 988</a></section>
@@ -265,12 +266,12 @@ function signs(){
 }
 
 function gate(){
- if (state === 'loading' || (state === 'open' && !get('settings/main') && !ok.has('settings/main'))) return hero('Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes') + `<main><button class="btn alt wide" data-a="tourmenu">Practice while you wait</button></main>`;
+ if (state === 'loading' || (state === 'open' && !get('settings/main') && !ok.has('settings/main') && !(late && role()))) return hero('Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes') + `<main><button class="btn alt wide" data-a="tourmenu">Practice while you wait</button></main>`;
  if (state === 'login') return hero('Isabella', 'A soft little place for the three of us.') + `<main><form class="card wide" data-f="login"><h2>Sign in</h2><div><label class="f" for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="f-pw">Password</label><input type="password" id="f-pw" name="pw" autocomplete="current-password" required></div><div class="err" role="alert"></div><button class="btn full" type="submit">Sign in</button><p class="mute">You only do this once on each phone.</p></form><button class="btn alt wide" data-a="tourmenu">Try practice mode first</button></main>`;
  if (state === 'notmember') return hero('Isabella', 'Almost there.') + `<main><section class="card wide"><h2>This account isn’t connected yet</h2><p>The sign-in worked, but this account hasn’t been added to the family.</p><button class="btn alt full" data-a="reload">Check again</button><button class="btn txt" data-a="signout">Sign out</button></section></main>`;
  if (state === 'offline') return hero('Isabella', 'No connection right now.') + `<main><section class="card wide"><h2>Can’t reach your notes</h2><p>Connect to the internet and try again. For anything urgent, call. Don’t wait for the app.</p><button class="btn full" data-a="reload">Try again</button><a class="btn alt full" href="tel:911">${ic('phone')} Call 911</a></section></main>`;
  if (!role()) { if (!ok.has(me()) && !late) return hero('Isabella', 'Opening your notes') + '<main></main>';
-  return hero('Isabella', 'A soft little place for the three of us.') + `<main><section class="card wide"><h2>Who’s using this phone?</h2><button class="btn full" data-a="role" data-v="mama">${ic('heart')} I’m Mom</button><button class="btn alt full" data-a="role" data-v="partner">I’m Dad</button></section></main>`; }
+  return hero('Isabella', 'A soft little place for the three of us.') + `<main><section class="card wide"><h2>Who’s using this phone?</h2><button class="btn full" data-a="role" data-v="mama">${ic('heart')} I’m Mom</button><button class="btn alt full" data-a="role" data-v="partner">${ic('star')} I’m Dad</button></section></main>`; }
  return '';
 }
 
@@ -282,8 +283,8 @@ function render(){
  const g = demo ? '' : gate();
  if (!g && !after() && ['isabella','recovery'].includes(tab)) tab = 'today';
  if (!g && after() && tab === 'timer') tab = 'today';
- const top = g ? '' : `${demo ? `<div class="prac"><span>Practice mode. Nothing here is saved.</span><button data-a="leave">Leave</button></div>` : ''}<div class="top"><button class="warn" id="t-warn" data-a="tab" data-v="signs">${ic('alert')} Warning signs</button><div>${demo ? (tour ? '' : `<button data-a="flip">${after() ? 'See before birth' : 'See after birth'}</button>`) : `<button id="t-prac" data-a="tourmenu">Practice</button><button class="sq" data-a="sheet" data-v="settings" aria-label="Settings">${ic('gear')}</button>`}</div></div>`;
- const nav = g ? '' : `<nav aria-label="Main">${TABS().map(([k, n, i]) => `<button data-a="tab" data-v="${k}" id="n-${k}"${tab === k ? ' aria-current="page"' : ''}>${ic(i)}${n}</button>`).join('')}</nav>`;
+ const top = g ? '' : `${demo ? `<div class="prac"><span>Practice mode. Nothing here is saved.</span><button data-a="leave">Leave</button></div>` : ''}<header class="top"><button class="warn" id="t-warn" data-a="warn" aria-expanded="${tab === 'signs'}">${ic(tab === 'signs' ? 'x' : 'alert')} Warning signs</button><div>${demo ? (tour ? '' : `<button data-a="flip">${after() ? 'See before birth' : 'See after birth'}</button>`) : `<button class="sq" data-a="sheet" data-v="settings" aria-label="Settings">${ic('gear')}</button>`}</div></header>`;
+ const nav = g ? '' : `<nav aria-label="Main">${TABS().map(([k, n, i]) => `<button data-a="tab" data-v="${k}" id="n-${k}"${tab === k || (k === 'recovery' && tab === 'lists') ? ' aria-current="page"' : ''}>${ic(i)}${n}</button>`).join('')}</nav>`;
  const wait = db && !demo ? cloud.pending() : 0;
  const note = !g && wait ? `<div class="prac"><span>Saved on this phone. ${wait} change${wait > 1 ? 's' : ''} will sync when you’re back online.</span></div>` : !g && !demo && late && !ok.has('settings/main') ? '<div class="prac"><span>Can’t reach the latest notes. These may be out of date.</span></div>' : '';
  const html = top + note + (g || VIEWS[tab]()) + nav;
@@ -329,7 +330,7 @@ async function shrink(file){
 /* ---------- toast ---------- */
 let tt;
 function toast(msg, label, fn){
- const t = $('#toast'); t.textContent = msg; clearTimeout(tt);
+ const t = $('#toast'); try { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch {} t.textContent = msg; clearTimeout(tt);
  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.textContent = ''; fn(); }; t.append(b); }
  tt = setTimeout(() => t.textContent = '', label ? 7000 : 3500);
 }
@@ -354,16 +355,17 @@ const SH = {
  early: a => { const x = JSON.parse(a); return `<div class="in">${head('Check before taking it')}<p>The last ${esc(x.e.name)} was logged ${esc(stamp(x.last))}. You set ${esc(x.every)} hours between doses, which is ${esc(stamp(x.last + x.every * HR))} or later.</p><button class="btn full" data-a="close">Don’t log it</button><button class="btn txt" data-a="medforce" data-v="${esc(a)}">It was already taken, log it</button></div>`; },
  checkin: a => { const e = a ? get(a) : {}, id = a?.split('/').pop(), pm = a ? get(`${me()}/moods/${id}`) || {} : {}, mine = role() === 'mama', sh = a ? has(e.mood) : false; return `<form data-f="checkin">${head(a ? 'Edit check-in' : mine ? 'How are you doing?' : `How is ${mama()}?`)}${hint()}${mine ? chips('mood', 'Mood', MOODS.map((m, i) => [i, face(i) + m]), pm.mood, 'faces') : ''}${chips('pain', 'Pain', PAIN.map((x, i) => [i, x]), e.pain)}${chips('bleed', 'Bleeding', BLEED.map((x, i) => [i, x]), e.bleed)}${chips('sleep', 'Sleep in the last day', SLEEP.map((x, i) => [i, x]), e.sleep)}${chips('ate', mine ? 'Have you eaten?' : 'Has she eaten?', [[1,'Yes'],[0,'Not yet']], e.ate)}${chips('water', 'Had some water?', [[1,'Yes'],[0,'Not yet']], e.water)}${mine ? field('note', 'A private note, if you like', pm.note, 'area', 'maxlength="1000"') + `<label class="sw"><input type="checkbox" name="share" value="1"${sh ? ' checked' : ''}> Let ${esc(mate())} see my mood this time</label><p class="mute">Your note always stays private. ${esc(Mate())} can see the pain, bleeding, sleep, food and water answers.</p>` : ''}${foot('Save', a)}</form>`; },
  needother: () => `<form data-f="needother">${head('What would help?')}${hint()}${field('text', 'In a few words', '', 'text', 'maxlength="80" required autocomplete="off"')}${foot(`Ask ${esc(mate())}`)}</form>`,
- item: a => { const [l, id] = a.split('/'), i = id && items(l).find(x => x.id === id); return `<form data-f="item">${head(i ? 'Edit' : l === 'ask' ? 'Add a question' : `Add to ${LISTN[l].toLowerCase()}`)}${field('text', l === 'ask' ? 'Your question' : 'What is it?', i?.text, 'text', 'maxlength="140" required autocomplete="off"')}<div class="err" role="alert"></div><button class="btn full">Save</button>${i ? `<button class="btn txt" type="button" data-a="itemgone" data-v="${esc(a)}">Remove from the list</button>` : ''}</form>`; },
+ item: a => { const [l, id] = a.split('/'), i = id && items(l).find(x => x.id === id); return `<form data-f="item">${head(i ? 'Edit' : l === 'ask' ? 'Add a question' : `Add to ${LISTN[l].toLowerCase()}`)}${field('text', l === 'ask' ? 'Your question' : 'What is it?', i?.text, 'text', 'maxlength="140" required autocomplete="off"')}<div class="err" role="alert"></div><button class="btn full" type="submit">Save</button>${i ? `<button class="btn txt" type="button" data-a="itemgone" data-v="${esc(a)}">Remove from the list</button>` : ''}</form>`; },
  span: a => { const e = get(a) || {}; return `<div class="in">${head(e.k === 'con' ? 'Contraction' : 'Kick count')}<p>${esc(desc(e))}, started ${esc(stamp(e.t))}</p><button class="btn alt full" data-a="del" data-v="${esc(a)}">Delete this</button></div>`; },
  born: () => { const s = S(); return `<form data-f="born">${head(s.phase === 'after' ? 'Birth details' : 'Isabella’s here!')}<p>${s.phase === 'after' ? 'Change anything that isn’t right.' : 'Congratulations, all of you. Fill in what you know. You can change it later.'}</p><div><label class="f" for="f-bt">Born on</label><input type="datetime-local" id="f-bt" name="bt" value="${localDT(s.birthT || Date.now())}"></div>${chips('type', 'Type of birth, for the right recovery notes', [['vaginal','Vaginal'],['csection','C-section']], s.birthType)}${foot(s.phase === 'after' ? 'Save' : 'Welcome, Isabella')}</form>`; },
- notes: () => `<form data-f="notes">${head('What your provider said')}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
+ notes: () => `<form data-f="notes">${head(`What ${your()} provider said`)}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
  entry: a => { const e = a ? get(a) : {}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}${field('text', 'One line is plenty', e.text, 'area', 'maxlength="3000"')}<div><label class="f" for="f-ph">${e.ph ? 'Replace the photo' : 'Photo, if you like'}</label><input type="file" id="f-ph" name="ph" accept="image/*"></div><label class="sw"><input type="checkbox" name="share" value="1"${e.sh ? ' checked' : ''}> Share with ${esc(role() === 'mama' ? mate() : mama())}</label>${foot('Save', a)}</form>`; },
  settings: () => { const s = S(); return `<form data-f="settings">${head('Settings')}
- ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Always light'],['dark','Always dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. It changes as soon as you tap.</p>
- ${field('mama', 'What should the app call Mom?', s.mama, 'text', 'maxlength="30" autocomplete="off"')}${field('mate', 'And Dad?', s.mate, 'text', 'maxlength="30" autocomplete="off"')}
- ${field('ldPhone', 'Labor and delivery phone', s.ldPhone, 'tel', 'maxlength="30"')}${field('docPhone', 'Her provider’s phone', s.docPhone, 'tel', 'maxlength="30"')}${field('pedPhone', 'Pediatrician’s phone', s.pedPhone, 'tel', 'maxlength="30"')}
- ${field('whenCall', 'When to call about contractions, in your provider’s words', s.whenCall, 'area', 'maxlength="1000"')}
+ <button class="btn alt full" type="button" data-a="tourmenu">${ic('heart')} Practice mode</button>
+ ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Light'],['dark','Dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. Light and Dark stay that way.</p>
+ ${field('mama', 'What should the app call Mom?', s.mama, 'text', 'placeholder="Mom" maxlength="30" autocomplete="off"')}${field('mate', 'And Dad?', s.mate, 'text', 'placeholder="Dad" maxlength="30" autocomplete="off"')}
+ ${field('ldPhone', 'Labor and delivery phone', s.ldPhone, 'tel', 'maxlength="30"')}${field('docPhone', mom() ? 'Your provider’s phone' : 'Her provider’s phone', s.docPhone, 'tel', 'maxlength="30"')}${field('pedPhone', 'Pediatrician’s phone', s.pedPhone, 'tel', 'maxlength="30"')}
+ ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
  ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}<label class="sw"><input type="checkbox" name="kicks" value="1"${s.noKicks ? '' : ' checked'}> Show the kick counter</label>${foot('Save')}
  <h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
  <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
@@ -371,13 +373,15 @@ const SH = {
  <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, medicines, requests, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p></form>`; },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
- tourmenu: () => `<div class="in">${head('Practice mode')}<p>Try things with made-up entries. Nothing you do here is saved, and you can leave any time.</p>${Object.entries(TOURS).filter(([, t]) => t.role === (role() || 'mama')).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${t.name}</button><p class="mute" style="text-align:center;margin-top:-8px">${t.sub}</p>`).join('')}<button class="btn txt" data-a="play">Let me tap around on my own</button></div>`,
+ tourmenu: () => `<div class="in">${head('Practice mode')}<p>Try things with made-up entries. Nothing you do here is saved, and you can leave any time.</p>${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${t.name}</button><p class="mute" style="text-align:center;margin-top:-8px">${t.sub}</p>`).join('')}<button class="btn txt" data-a="play">Let me tap around on my own</button></div>`,
  tourend: k => { const ks = Object.keys(TOURS).filter(x => TOURS[x].role === TOURS[k].role), n = ks[ks.indexOf(k) + 1]; return `<div class="in">${head('That’s all there is to it')}<p>${TOURS[k].end}</p>${n ? `<button class="btn full" data-a="tour" data-v="${n}">Next: ${TOURS[n].name}</button>` : ''}<button class="btn ${n ? 'alt' : ''} full" data-a="leave">Go to my real app</button><button class="btn txt" data-a="play">Keep practicing on my own</button></div>`; },
- hello: () => `<div class="in">${head('Want a little tour?')}<p>It takes about a minute and uses made-up entries. You can do it later from the Practice button too.</p><button class="btn full" data-a="tour" data-v="${role() === 'partner' ? 'mate' : 'basics'}">Show me around</button><button class="btn txt" data-a="close">Not now</button></div>`,
- care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “I just had a baby.” If you feel faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to your provider, even if you’re not sure. If it’s in your chest or you can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
+ hello: () => `<div class="in">${head('Want a little tour?')}<p>It takes about a minute and uses made-up entries. You can do it later from Settings too.</p><button class="btn full" data-a="tour" data-v="${role() === 'partner' ? 'mate' : 'basics'}">Show me around</button><button class="btn txt" data-a="close">Not now</button></div>`,
+ care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
 };
 function open(name, arg){ cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; tick(); }
 const close = () => { cur = null; if (dlg.open) dlg.close(); };
+dlg.addEventListener('input', () => { if (cur) cur.touched = true; });
+dlg.addEventListener('click', e => { if (e.target === dlg && !cur?.touched) close(); });
 dlg.addEventListener('close', () => { if (!dlg.open) cur = null; });
 
 /* ---------- saving forms: return text to show an error ---------- */
@@ -452,7 +456,8 @@ const setK = k => { if (demo) demo.kicks = k; else { kicks = k; LS.set('mi-kicks
 const getK = () => demo ? demo.kicks : kicks;
 const A = {
  tab(v){ tab = v; close(); render(); scrollTo(0, 0); emit('tab-' + v); },
- signs(){ A.tab('signs'); }, sheet(v, a){ open(v, a); }, close, seg(v){ seg = v; render(); },
+ warn(){ if (tab !== 'signs') return A.signs(); const f = from; A.tab(f?.tab || 'today'); scrollTo(0, f?.y || 0); },
+ signs(){ if (tab !== 'signs') from = {tab, y:scrollY}; A.tab('signs'); }, sheet(v, a){ open(v, a); }, close, seg(v){ seg = v; render(); },
  async need(v){
   close(); if (v === 'other') return open('needother');
   if (busyNeeds.has(v)) return; busyNeeds.add(v);
@@ -463,6 +468,7 @@ const A = {
  async con(){
   const c = get('live/now')?.c;
   if (!c) { if (await put('live/now', {c:Date.now()})) emit('constart'); return; }
+  if (Date.now() - c < 2000) return; // a double tap, not a contraction
   const end = Date.now(); if (await addLog({k:'con', t:c, end}, 'c' + c)) { await put('live/now', {c:null}); emit('conend'); }
  },
  async conx(){ await put('live/now', {c:null}); },
@@ -488,7 +494,7 @@ const A = {
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg); });
 document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); });
 document.addEventListener('submit', async e => {
- e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit],.btn.full'); if (!F[n] || f.busy) return;
+ e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
  f.busy = true; b.disabled = true; const mineCur = cur, arg = cur?.arg || '', v = Object.fromEntries(new FormData(f)); let er; failed = '';
  const slow = setTimeout(() => { if (f.isConnected) f.querySelector('.err').textContent = 'Still saving. Check the connection.'; }, 6000);
  try { er = await F[n](v, arg) || failed; } catch (x) { er = errText(x); }
@@ -545,7 +551,9 @@ function spot(){
  const T = TOURS[tour.k], s = T.s[tour.i], t = s.at && $(s.at); t?.classList.add('spot');
  if (!tour.fresh) return; tour.fresh = false;
  c.innerHTML = `<p>${s.x}</p><div class="row sp"><span>${tour.i ? '<button class="q" data-a="back">Back</button>' : '<button class="q" data-a="leave">Stop here</button>'}</span><button data-a="next">${tour.i === T.s.length - 1 ? 'Finish' : s.on ? 'Skip this' : 'Next'}</button></div>`;
- if (t && !t.closest('nav,.top')) { const r = t.getBoundingClientRect(), room = c.getBoundingClientRect().top; scrollTo({top:Math.max(0, scrollY + r.top - Math.max(16, (room - r.height) / 2)), behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); } else scrollTo(0, 0);
+ if (!t || t.closest('nav,.top')) return scrollTo(0, 0);
+ const r = t.getBoundingClientRect(), up = $('.top').offsetHeight + 16, room = c.getBoundingClientRect().top;
+ scrollTo(0, Math.max(0, scrollY + r.top - Math.max(up, (up + room - r.height) / 2)));
 }
 
 /* ---------- start ---------- */
