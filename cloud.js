@@ -1,0 +1,153 @@
+'use strict';
+/* Talks to Supabase: sign-in, live sync, saving while offline, and phone alerts.
+   The key below is the public one. It only opens what the database rules allow. */
+window.cloud = (() => {
+const URL_ = 'https://nkjoarivzbxzyihamlgd.supabase.co', KEY = 'sb_publishable_1ZR3pctJx7Py7O25ue4FSg_PLhkcIWh';
+const sb = supabase.createClient(URL_, KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}});
+const ls = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set:(k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
+let uid = null, C = new Map(), box = [], subs = [], loaded = new Set(), busy = new Map(), onChange = () => {}, onDrop = () => {}, chan = null, flushing = false, ct;
+
+const mineP = () => `data/users/${uid}/`;
+const isMine = p => p.startsWith(mineP()), rel = p => p.slice(mineP().length);
+const isPhoto = p => /(^|\/)photos\/[^/]+$/.test(p);
+const kids = pre => [...C].filter(([k]) => k.startsWith(pre + '/') && !k.slice(pre.length + 1).includes('/'));
+const held = p => busy.has(p) || box.some(o => o.p === p);
+const timed = q => q.abortSignal(AbortSignal.timeout(9000));
+const keepCache = () => { clearTimeout(ct); ct = setTimeout(() => { if (uid) ls.set('mi-cache', {uid, d:[...C].filter(([k]) => !isPhoto(k))}); }, 400); };
+
+const snap = (p, d, cached) => ({id:p.split('/').pop(), exists:!!d, data:() => d, metadata:{fromCache:!!cached}});
+function tell(s){
+ const cached = !loaded.has(s.pre);
+ if (s.one) return s.next(snap(s.pre, C.get(s.pre), cached));
+ const k = kids(s.pre), add = k.filter(([p]) => !s.seen.has(p)); s.seen = new Set(k.map(([p]) => p));
+ s.next({docs:k.map(([p, d]) => snap(p, d)), docChanges:() => add.map(([p, d]) => ({type:'added', doc:snap(p, d)})), metadata:{fromCache:cached}});
+}
+const tellPath = p => { subs.forEach(s => { if (s.one ? s.pre === p : p.startsWith(s.pre + '/')) tell(s); }); keepCache(); onChange(); };
+
+/* ---- reading ---- */
+async function load(s){
+ const own = isMine(s.pre + '/') || isMine(s.pre), base = own ? rel(s.pre) : s.pre, tab = own ? 'private_docs' : 'shared_docs', rows = [];
+ for (let i = 0; ; i += 500) {
+  let q = sb.from(tab).select('path,data'); if (own) q = q.eq('user_id', uid);
+  q = s.one ? q.eq('path', base) : q.like('path', base + '/%').not('data', 'is', null);
+  const {data, error} = await timed(q.order('path').range(i, i + 499));
+  if (error) return false;
+  rows.push(...data); if (data.length < 500) break;
+ }
+ const got = new Set();
+ for (const r of rows) { const p = own ? mineP() + r.path : r.path; got.add(p); if (!held(p)) r.data ? C.set(p, r.data) : C.delete(p); }
+ for (const p of s.one ? [s.pre] : kids(s.pre).map(([k]) => k)) if (!got.has(p) && !held(p)) C.delete(p);
+ loaded.add(s.pre); tell(s); keepCache(); return true;
+}
+const reload = () => Promise.all(subs.map(s => load(s).catch(() => false)));
+const subscribe = (pre, one, next) => { const s = {pre, one, next, seen:new Set()}; subs.push(s); if (one ? C.has(pre) : kids(pre).length) tell(s); load(s).catch(() => {}); return () => { subs = subs.filter(x => x !== s); }; };
+
+/* ---- writing ---- */
+async function send(o){
+ let q; const own = isMine(o.p);
+ if (own) q = o.kind === 'del' ? sb.from('private_docs').delete().eq('user_id', uid).eq('path', rel(o.p)) : sb.from('private_docs').upsert({user_id:uid, path:rel(o.p), data:o.d}, {onConflict:'user_id,path'});
+ else q = o.kind === 'merge' ? sb.rpc('merge_shared', {p:o.p, d:o.d}) : sb.from('shared_docs').upsert({path:o.p, data:o.kind === 'del' ? null : o.d}, {onConflict:'path'});
+ let r; try { r = await timed(q); } catch { return 'later'; }
+ if (!r.error) return 'ok';
+ return r.status >= 400 && r.status < 500 && ![401, 408, 429].includes(r.status) ? 'no' : 'later';
+}
+function wait(o){ box.push(o); if (!ls.set('mi-box', {uid, box})) { box.pop(); return false; } onChange(); return true; }
+async function write(p, kind, d){
+ const old = C.get(p), had = C.has(p);
+ if (kind === 'merge' && isMine(p)) { d = {...old, ...d}; kind = 'set'; }
+ kind === 'del' ? C.delete(p) : C.set(p, kind === 'merge' ? {...old, ...d} : d);
+ const o = {p, kind, d, at:Date.now()}, back = () => { had ? C.set(p, old) : C.delete(p); tellPath(p); };
+ busy.set(p, (busy.get(p) || 0) + 1); tellPath(p);
+ try {
+  const r = box.length || navigator.onLine === false ? 'later' : await send(o);
+  if (r === 'no') { back(); throw {code:'invalid_argument'}; }
+  if (r === 'later' && !wait(o)) { back(); throw {code:'unavailable'}; }
+ } finally { const n = busy.get(p) - 1; n ? busy.set(p, n) : busy.delete(p); }
+}
+async function flush(){
+ if (flushing || !uid || !box.length) return; flushing = true; let lost = 0;
+ try { while (box.length) {
+  const o = box[0], r = await send(o); if (r === 'later') break;
+  box.shift(); ls.set('mi-box', box.length ? {uid, box} : null);
+  if (r === 'no') lost++; else if (o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) notify(o.p);
+ } } finally { flushing = false; onChange(); }
+ if (lost) onDrop(lost);
+}
+const again = async () => { if (!uid) return; await flush(); await reload(); };
+addEventListener('online', again);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+setInterval(() => { if (box.length) flush(); else if (uid && subs.some(s => !loaded.has(s.pre))) reload(); }, 12000);
+
+const doc = p => ({
+ async get(){
+  if (C.has(p)) return snap(p, C.get(p));
+  const own = isMine(p); let q = sb.from(own ? 'private_docs' : 'shared_docs').select('data').eq('path', own ? rel(p) : p); if (own) q = q.eq('user_id', uid);
+  try { const {data, error} = await timed(q.limit(1)); return error ? snap(p, null, true) : snap(p, data[0]?.data); } catch { return snap(p, null, true); }
+ },
+ set:d => write(p, 'set', d), merge:d => write(p, 'merge', d), delete:() => write(p, 'del'), onSnapshot:n => subscribe(p, true, n)
+});
+const db = {doc, collection:p => ({onSnapshot:n => subscribe(p, false, n)})};
+
+function live(){
+ let first = true;
+ chan = sb.channel('family').on('postgres_changes', {event:'*', schema:'public', table:'shared_docs'}, m => {
+  const r = m.new; if (!r?.path || isPhoto(r.path) || held(r.path)) return;
+  r.data ? C.set(r.path, r.data) : C.delete(r.path); tellPath(r.path);
+ }).subscribe(st => { if (st === 'SUBSCRIBED') { if (!first) reload(); first = false; } });
+}
+
+/* ---- signing in ---- */
+async function start(){
+ const was = ls.get('mi-uid'), slow = {error:{name:'AuthRetryableFetchError'}};
+ const {data, error} = await Promise.race([sb.auth.getSession().catch(() => slow), new Promise(r => setTimeout(() => r(slow), 5000))]);
+ const net = error?.name === 'AuthRetryableFetchError'; // weak or no connection: keep going with what this phone has
+ uid = data?.session?.user?.id || (net ? was : null);
+ if (!uid) return net ? 'offline' : 'login';
+ if (was && was !== uid) { ls.set('mi-cache', null); ls.set('mi-box', null); }
+ let known = ls.get('mi-member') === uid;
+ let failed = false;
+ const ask = async () => { try { const m = await timed(sb.from('members').select('user_id').eq('user_id', uid)); if (m.error) failed = true; else { known = m.data.length > 0; ls.set('mi-member', known ? uid : null); } } catch { failed = true; } };
+ if (!known) await ask();
+ if (!known) { uid = null; return failed ? 'offline' : 'notmember'; }
+ ls.set('mi-uid', uid);
+ const c = ls.get('mi-cache'), b = ls.get('mi-box');
+ C = new Map(c?.uid === uid ? c.d : []); box = b?.uid === uid ? b.box : [];
+ live(); flush(); alertsRefresh(); return 'ok';
+}
+async function login(email, password){
+ const {error} = await sb.auth.signInWithPassword({email, password});
+ return !error ? '' : error.status === 400 ? 'That email or password isn’t right.' : error.status === 429 ? 'Too many tries. Wait a minute, then try again.' : 'Can’t sign in right now. Check the connection.';
+}
+async function password(p){ const {error} = await sb.auth.updateUser({password:p}); return error ? error.message : ''; }
+async function logout(){
+ try { const s = await subNow(); if (s) { await timed(sb.from('push_subs').delete().eq('endpoint', s.endpoint)); await s.unsubscribe(); } } catch {}
+ await sb.auth.signOut({scope:'local'});
+ for (const k of ['mi-cache', 'mi-box', 'mi-uid', 'mi-member', 'mi-role', 'mi-kicks']) ls.set(k, null);
+ location.reload();
+}
+
+/* ---- phone alerts ---- */
+const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const reg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
+const subNow = async () => can ? (await reg)?.pushManager.getSubscription() : null;
+const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth}, {onConflict:'endpoint'}))).error; };
+async function alertsRefresh(){ try { const s = await subNow(); if (s && Notification.permission === 'granted') await saveSub(s); } catch {} }
+async function alerts(){ if (ios && !installed) return 'install'; if (!can) return 'none'; if (Notification.permission === 'denied') return 'blocked'; return Notification.permission === 'granted' && await subNow() ? 'on' : 'off'; }
+async function alertsOn(){
+ if (await Notification.requestPermission() !== 'granted') return 'Alerts are blocked for this app. You can allow them in the phone’s settings.';
+ try {
+  const r = await reg; if (!r) return 'Alerts can’t start on this phone.'; await navigator.serviceWorker.ready;
+  const {data, error} = await sb.functions.invoke('notify', {body:{action:'key'}}); if (error || !data?.key) return 'Can’t reach the alert service. Try again.';
+  const raw = Uint8Array.from(atob(data.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), make = () => r.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:raw});
+  let s = await r.pushManager.getSubscription() || await make();
+  if (await saveSub(s)) { await s.unsubscribe(); s = await make(); if (await saveSub(s)) return 'This phone couldn’t be saved. Try again.'; }
+  const t = await sb.functions.invoke('notify', {body:{action:'test'}});
+  return t.data?.sent ? '' : 'Alerts are set up, but the test didn’t arrive. Try again in a minute.';
+ } catch { return 'Alerts couldn’t be turned on. Try again.'; }
+}
+async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
+
+return {db, start, login, logout, password, alerts, alertsOn, notify, uid:() => uid, pending:() => box.length, watch(a, b){ onChange = a; onDrop = b; }};
+})();
