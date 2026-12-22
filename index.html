@@ -50,7 +50,8 @@ body::before{content:'';position:fixed;inset:0 0 auto;height:var(--sat);backgrou
 .top>div{display:flex;gap:8px}
 .top button{height:44px;border-radius:22px;border:0;background:var(--card);padding:0 14px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .top button.sq{width:44px;padding:0;justify-content:center}
-.top button.warn{background:var(--deep);color:var(--ondeep)}
+/* rose by day, same as the settings button at night */
+.top button.warn{background:light-dark(#944860,#2d2026);color:light-dark(#ffffff,#f8ebee)}
 .prac{background:var(--deep);color:var(--ondeep);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;font-weight:700;font-size:15px}
 .prac button{min-height:44px;border:0;background:none;text-decoration:underline;font-weight:800;color:inherit}
 .hero{background:var(--hero);text-align:center;position:relative;padding:0 16px 20px}
