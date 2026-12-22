@@ -265,12 +265,12 @@ function signs(){
 }
 
 function gate(){
- if (state === 'loading' || (state === 'open' && !get('settings/main') && !ok.has('settings/main'))) return hero('Mama and Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes') + `<main><button class="btn alt wide" data-a="tourmenu">Practice while you wait</button></main>`;
- if (state === 'login') return hero('Mama and Isabella', 'A soft little place for the three of you.') + `<main><form class="card wide" data-f="login"><h2>Sign in</h2><div><label class="f" for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="f-pw">Password</label><input type="password" id="f-pw" name="pw" autocomplete="current-password" required></div><div class="err" role="alert"></div><button class="btn full" type="submit">Sign in</button><p class="mute">You only do this once on each phone.</p></form><button class="btn alt wide" data-a="tourmenu">Try practice mode first</button></main>`;
- if (state === 'notmember') return hero('Mama and Isabella', 'Almost there.') + `<main><section class="card wide"><h2>This account isn’t connected yet</h2><p>The sign-in worked, but this account hasn’t been added to the family.</p><button class="btn alt full" data-a="reload">Check again</button><button class="btn txt" data-a="signout">Sign out</button></section></main>`;
- if (state === 'offline') return hero('Mama and Isabella', 'No connection right now.') + `<main><section class="card wide"><h2>Can’t reach your notes</h2><p>Connect to the internet and try again. For anything urgent, call. Don’t wait for the app.</p><button class="btn full" data-a="reload">Try again</button><a class="btn alt full" href="tel:911">${ic('phone')} Call 911</a></section></main>`;
- if (!role()) { if (!ok.has(me()) && !late) return hero('Mama and Isabella', 'Opening your notes') + '<main></main>';
-  return hero('Mama and Isabella', 'A soft little place for the three of you.') + `<main><section class="card wide"><h2>Who’s using this phone?</h2><button class="btn full" data-a="role" data-v="mama">${ic('heart')} I’m Mama</button><button class="btn alt full" data-a="role" data-v="partner">I’m her partner</button></section></main>`; }
+ if (state === 'loading' || (state === 'open' && !get('settings/main') && !ok.has('settings/main'))) return hero('Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes') + `<main><button class="btn alt wide" data-a="tourmenu">Practice while you wait</button></main>`;
+ if (state === 'login') return hero('Isabella', 'A soft little place for the three of you.') + `<main><form class="card wide" data-f="login"><h2>Sign in</h2><div><label class="f" for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="f-pw">Password</label><input type="password" id="f-pw" name="pw" autocomplete="current-password" required></div><div class="err" role="alert"></div><button class="btn full" type="submit">Sign in</button><p class="mute">You only do this once on each phone.</p></form><button class="btn alt wide" data-a="tourmenu">Try practice mode first</button></main>`;
+ if (state === 'notmember') return hero('Isabella', 'Almost there.') + `<main><section class="card wide"><h2>This account isn’t connected yet</h2><p>The sign-in worked, but this account hasn’t been added to the family.</p><button class="btn alt full" data-a="reload">Check again</button><button class="btn txt" data-a="signout">Sign out</button></section></main>`;
+ if (state === 'offline') return hero('Isabella', 'No connection right now.') + `<main><section class="card wide"><h2>Can’t reach your notes</h2><p>Connect to the internet and try again. For anything urgent, call. Don’t wait for the app.</p><button class="btn full" data-a="reload">Try again</button><a class="btn alt full" href="tel:911">${ic('phone')} Call 911</a></section></main>`;
+ if (!role()) { if (!ok.has(me()) && !late) return hero('Isabella', 'Opening your notes') + '<main></main>';
+  return hero('Isabella', 'A soft little place for the three of you.') + `<main><section class="card wide"><h2>Who’s using this phone?</h2><button class="btn full" data-a="role" data-v="mama">${ic('heart')} I’m Mama</button><button class="btn alt full" data-a="role" data-v="partner">I’m her partner</button></section></main>`; }
  return '';
 }
 
@@ -294,7 +294,7 @@ function render(){
   loadPhotos();
  }
  const n = !demo && role() === 'partner' ? log('need').filter(e => e.by === 'mama' && e.s === 0 && Date.now() - e.t < DAY).length : 0;
- document.title = (n ? `(${n}) ` : '') + 'Mama and Isabella';
+ document.title = (n ? `(${n}) ` : '') + 'Isabella';
  tick(); spot();
 }
 function tick(){
