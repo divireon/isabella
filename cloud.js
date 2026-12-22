@@ -5,7 +5,7 @@ window.cloud = (() => {
 const URL_ = 'https://nkjoarivzbxzyihamlgd.supabase.co', KEY = 'sb_publishable_1ZR3pctJx7Py7O25ue4FSg_PLhkcIWh';
 const sb = supabase.createClient(URL_, KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}});
 const ls = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set:(k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
-let uid = null, C = new Map(), box = [], subs = [], loaded = new Set(), busy = new Map(), onChange = () => {}, onDrop = () => {}, chan = null, flushing = false, ct;
+let uid = null, C = new Map(), box = [], subs = [], loaded = new Set(), busy = new Map(), onChange = () => {}, onDrop = () => {}, idle = () => true, chan = null, flushing = false, ct;
 
 const mineP = () => `data/users/${uid}/`;
 const isMine = p => p.startsWith(mineP()), rel = p => p.slice(mineP().length);
@@ -130,7 +130,11 @@ async function logout(){
 const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-const reg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js').catch(() => null) : Promise.resolve(null);
+const reg = 'serviceWorker' in navigator ? navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(() => null) : Promise.resolve(null);
+let running = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller, newer = false;
+const freshen = () => { if (newer && !busy.size && idle()) location.reload(); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { if (running) { newer = true; freshen(); } running = true; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshen(); reg.then(r => r?.update()).catch(() => {}); } });
 const subNow = async () => can ? (await reg)?.pushManager.getSubscription() : null;
 const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth}, {onConflict:'endpoint'}))).error; };
 async function alertsRefresh(){ try { const s = await subNow(); if (s && Notification.permission === 'granted') await saveSub(s); } catch {} }
@@ -149,5 +153,5 @@ async function alertsOn(){
 }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, start, login, logout, password, alerts, alertsOn, notify, uid:() => uid, pending:() => box.length, watch(a, b){ onChange = a; onDrop = b; }};
+return {db, start, login, logout, password, alerts, alertsOn, notify, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
 })();
