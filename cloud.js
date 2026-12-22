@@ -135,6 +135,18 @@ let running = 'serviceWorker' in navigator && !!navigator.serviceWorker.controll
 const freshen = () => { if (newer && !busy.size && idle()) location.reload(); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => { if (running) { newer = true; freshen(); } running = true; });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { freshen(); reg.then(r => r?.update()).catch(() => {}); } });
+/* the Check for updates button in Settings */
+async function latest(){ const r = await fetch('version.json?t=' + Date.now(), {cache:'no-store', signal:AbortSignal.timeout(9000)}); if (!r.ok) throw 0; return String((await r.json()).version); }
+async function update(){
+ const nap = ms => new Promise(y => setTimeout(y, ms));
+ const r = await reg; if (r) {
+  await Promise.race([r.update().catch(() => {}), nap(9000)]);
+  const n = r.installing || r.waiting;
+  if (n && n.state !== 'activated') await Promise.race([new Promise(y => n.addEventListener('statechange', () => { if (['activated', 'redundant'].includes(n.state)) y(); })), nap(15000)]);
+ }
+ for (let i = 0; busy.size && i < 100; i++) await nap(100); // let anything being saved finish first
+ location.reload();
+}
 const subNow = async () => can ? (await reg)?.pushManager.getSubscription() : null;
 const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth}, {onConflict:'endpoint'}))).error; };
 async function alertsRefresh(){ try { const s = await subNow(); if (s && Notification.permission === 'granted') await saveSub(s); } catch {} }
@@ -153,5 +165,5 @@ async function alertsOn(){
 }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, start, login, logout, password, alerts, alertsOn, notify, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
+return {db, start, login, logout, password, alerts, alertsOn, notify, latest, update, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
 })();
