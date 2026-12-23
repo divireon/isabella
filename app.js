@@ -15,6 +15,13 @@ const localDT = t => `${dkey(t)}T${p2(new Date(t).getHours())}:${p2(new Date(t).
 const dur = ms => { const m = Math.max(0, Math.round(ms / MIN)); return m < 1 ? 'just now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m/60)} h${m%60 ? ` ${m%60} min` : ''}` : `${Math.floor(m/1440)} day${m >= 2880 ? 's' : ''}`; };
 const ago = t => { const d = dur(Date.now() - t); return d === 'just now' ? d : d + ' ago'; };
 const mmss = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s/60)}:${p2(s%60)}`; };
+/* ---------- motion ---------- */
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+const curve = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim() || 'ease-out';
+const SPRING = curve('--spring'), SMOOTH = curve('--smooth');
+function move(el, frames, ms, easing){ if (!el || calm()) return null; try { return el.animate(frames, {duration:ms, easing}); } catch { return null; } }
+const POP = [{scale:.86}, {scale:1}];
+let fx = null; const popNext = sel => { fx = {sel, t:performance.now()}; }; // plays once, on the next redraw
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LS = { get(k){ try { return localStorage.getItem(k); } catch { return this['_'+k] ?? null; } }, set(k, v){ this['_'+k] = v; try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
@@ -92,7 +99,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '2.6.1'; // keep in step with version.json and NAME in sw.js
+const VERSION = '2.7.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -216,7 +223,7 @@ function items(l){
 }
 function lists(){
  const tabs = after() ? ['ask', 'todo'] : ['bag', 'todo', 'ask'], cur = tabs.includes(seg) ? seg : tabs[0];
- return hero('Little lists', '', 1) + `<main>${after() ? `<button class="btn alt wide" data-a="tab" data-v="recovery">Back to recovery</button>` : ''}<div class="seg wide">${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${LISTN[t].replace('Questions to ask', 'Questions').replace('Hospital bag', 'Bag')}</button>`).join('')}</div>
+ return hero('Little lists', '', 1) + `<main>${after() ? `<button class="btn alt wide" data-a="tab" data-v="recovery">Back to recovery</button>` : ''}<div class="seg wide"><i class="thumb" style="--i:${tabs.indexOf(cur)};--c:${tabs.length}"></i>${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${LISTN[t].replace('Questions to ask', 'Questions').replace('Hospital bag', 'Bag')}</button>`).join('')}</div>
  <section class="card wide" id="listc"><h2>${LISTN[cur]}</h2><ul class="list">${items(cur).map(i => `<li><button class="tick" data-a="tick" data-v="${esc(i.id)}" data-arg="${cur}" aria-pressed="${i.done}"><i>${ic('check')}</i><span>${esc(i.text)}</span></button><button class="e" data-a="sheet" data-v="item" data-arg="${cur}/${esc(i.id)}" aria-label="Edit ${esc(i.text)}">Edit</button></li>`).join('')}</ul><button class="btn alt full" data-a="sheet" data-v="item" data-arg="${cur}/">${ic('plus')} Add ${cur === 'ask' ? 'a question' : 'something'}</button></section></main>`;
 }
 
@@ -281,19 +288,39 @@ function gate(){
 /* ---------- render ---------- */
 const TABS = () => after() ? [['today','Today','home'],['isabella','Isabella','bottle'],['recovery','Recovery','heart'],['journal','Journal','book']] : [['today','Today','home'],['timer','Timer','timer'],['lists','Lists','list'],['journal','Journal','book']];
 const VIEWS = {today, timer, lists, isabella, recovery, journal, signs};
-let lastHtml = '';
+let lastHtml = '', lastView = '', lastBar = '', enterAt = -1e4, enterT;
+/* The bar lives outside the redrawn page, so its highlight can glide between tabs. */
+function drawBar(show){
+ const bar = $('#nav'), was = bar.hidden; bar.hidden = !show; if (!show) return;
+ const T = TABS(), i = T.findIndex(([k]) => k === tab || (k === 'recovery' && tab === 'lists')), html = `<i class="pill"></i>${T.map(([k, n, p]) => `<button data-a="tab" data-v="${k}" id="n-${k}">${ic(p)}${n}</button>`).join('')}`;
+ const fresh = html !== lastBar; if (fresh) { bar.innerHTML = html; lastBar = html; }
+ const pill = bar.firstChild, old = pill.style.getPropertyValue('--i'), hid = bar.classList.contains('off');
+ bar.querySelectorAll('button').forEach((b, n) => n === i ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+ bar.classList.toggle('off', i < 0);
+ if (i >= 0 && old !== String(i)) {
+  if (fresh || hid || calm()) { pill.style.transition = 'none'; pill.style.setProperty('--i', i); pill.offsetWidth; pill.style.transition = ''; }
+  else { pill.style.setProperty('--i', i); move(pill, [{scale:'1 1'}, {scale:'1.14 .9', offset:.3}, {scale:'1 1'}], 480, 'ease-out'); }
+ }
+ if (was) move(bar, [{translate:'0 130px'}, {translate:'0 0'}], 650, SPRING);
+}
+const rowKey = li => { const b = li.querySelector('[data-v]'); return b ? `${b.dataset.v} ${b.dataset.arg || ''}` : ''; };
 function render(){
  const g = demo ? '' : gate();
  if (!g && !after() && ['isabella','recovery'].includes(tab)) tab = 'today';
  if (!g && after() && tab === 'timer') tab = 'today';
  const top = g ? '' : `${demo ? `<div class="prac"><span>Practice mode. Nothing here is saved.</span><button data-a="leave">Leave</button></div>` : ''}<header class="top"><button class="warn" id="t-warn" data-a="warn" aria-expanded="${tab === 'signs'}">${ic(tab === 'signs' ? 'x' : 'alert')} Warning signs</button><div>${demo ? (tour ? '' : `<button data-a="flip">${after() ? 'See before birth' : 'See after birth'}</button>`) : `<button class="sq" data-a="sheet" data-v="settings" aria-label="Settings">${ic('gear')}</button>`}</div></header>`;
- const nav = g ? '' : `<nav aria-label="Main">${TABS().map(([k, n, i]) => `<button data-a="tab" data-v="${k}" id="n-${k}"${tab === k || (k === 'recovery' && tab === 'lists') ? ' aria-current="page"' : ''}>${ic(i)}${n}</button>`).join('')}</nav>`;
  const wait = db && !demo ? cloud.pending() : 0;
  const note = !g && wait ? `<div class="prac"><span>Saved on this phone. ${wait} change${wait > 1 ? 's' : ''} will sync when you’re back online.</span></div>` : !g && !demo && late && !ok.has('settings/main') ? '<div class="prac"><span>Can’t reach the latest notes. These may be out of date.</span></div>' : '';
- const html = top + note + (g || VIEWS[tab]()) + nav;
+ const html = top + note + (g || VIEWS[tab]());
+ drawBar(!g);
  if (html !== lastHtml) {
   const f = document.activeElement, key = f?.dataset?.a && $('#app').contains(f) ? `[data-a="${f.dataset.a}"]${f.dataset.v ? `[data-v="${CSS.escape(f.dataset.v)}"]` : ''}` : null;
-  $('#app').innerHTML = html; lastHtml = html;
+  const app = $('#app'), now = performance.now(), view = [demo ? 1 : 0, g ? state + !!role() : tab, after()].join(), same = view === lastView, had = same && new Set([...app.querySelectorAll('.list li')].map(rowKey));
+  if (!same) { lastView = view; enterAt = now; clearTimeout(enterT); enterT = setTimeout(() => app.classList.remove('in'), 950); }
+  app.classList.toggle('in', now - enterAt < 900); app.style.setProperty('--off', Math.round(now - enterAt) + 'ms'); app.style.setProperty('--sync', -(Date.now() % 3600) + 'ms');
+  app.innerHTML = html; lastHtml = html;
+  if (same && now - enterAt > 900) { const add = [...app.querySelectorAll('.list li')].filter(li => !had.has(rowKey(li))); if (add.length < 4) add.forEach(li => move(li, [{opacity:0, translate:'0 -10px', scale:.97}, {opacity:1, translate:'0 0', scale:1}], 450, SMOOTH)); }
+  if (fx) { if (now - fx.t < 1500) move($(fx.sel), POP, 500, SPRING); fx = null; }
   if (key) $('#app').querySelector(key)?.focus({preventScroll:true});
   loadPhotos();
  }
@@ -312,9 +339,9 @@ setInterval(() => { tick(); window.look?.(); const m = Math.floor(Date.now() / M
 const phc = new Map();
 async function loadPhotos(){
  for (const i of document.querySelectorAll('img[data-ph]')) {
-  const p = i.dataset.ph; let d = demo ? DM.get(p)?.d : phc.get(p);
+  const p = i.dataset.ph; let d = demo ? DM.get(p)?.d : phc.get(p); const seen = !!d;
   if (!d && db && !demo) { try { d = (await db.doc(p).get()).data()?.d; } catch {} }
-  if (typeof d === 'string' && /^data:image\/(jpeg|svg\+xml);/.test(d)) { if (!demo) phc.set(p, d); if (i.isConnected) i.src = d; }
+  if (typeof d === 'string' && /^data:image\/(jpeg|svg\+xml);/.test(d)) { if (!demo) phc.set(p, d); if (i.isConnected) { i.src = d; if (!seen) move(i, [{opacity:0}, {opacity:1}], 400, 'ease-out'); } }
  }
 }
 async function shrink(file){
@@ -330,12 +357,20 @@ async function shrink(file){
  return null;
 }
 
+/* ---------- the day she arrives ---------- */
+function petals(){
+ if (calm()) return; const b = document.createElement('div'), r = n => Math.random() * n; b.className = 'petals'; b.setAttribute('aria-hidden', 'true');
+ b.innerHTML = [...Array(26)].map((_, i) => `<i style="left:${(i * 3.9 + r(3)).toFixed(1)}%;--d:${r(1.8).toFixed(2)}s;--x:${Math.round(r(120) - 60)}px;--r:${Math.round(r(360) - 180)}deg;--s:${Math.round(16 + r(18))}px">${i % 3 ? ic('heart') : '<svg viewBox="0 0 60 60"><use href="#rose"/></svg>'}</i>`).join('');
+ document.body.append(b); setTimeout(() => b.remove(), 6800);
+}
+
 /* ---------- toast ---------- */
 let tt;
 function toast(msg, label, fn){
- const t = $('#toast'); try { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch {} t.textContent = msg; clearTimeout(tt);
+ const t = $('#toast'); t.getAnimations().forEach(a => a.cancel()); try { t.popover = 'manual'; if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch {} t.textContent = msg; clearTimeout(tt);
  if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { t.textContent = ''; fn(); }; t.append(b); }
- tt = setTimeout(() => t.textContent = '', label ? 7000 : 3500);
+ move(t, [{opacity:0, scale:.8, translate:'-50% 14px'}, {opacity:1, scale:1, translate:'-50% 0'}], 500, SPRING);
+ tt = setTimeout(() => { const a = move(t, [{opacity:1, scale:1}, {opacity:0, scale:.92}], 200, 'ease-in'); if (a) a.onfinish = () => { t.textContent = ''; }; else t.textContent = ''; }, label ? 7000 : 3500);
 }
 
 /* ---------- sheets ---------- */
@@ -382,8 +417,30 @@ const SH = {
  hello: () => `<div class="in">${head('Want a little tour?')}<p>It takes about a minute and uses made-up entries. You can do it later from Settings too.</p><button class="btn full" data-a="tour" data-v="${role() === 'partner' ? 'mate' : 'basics'}">Show me around</button><button class="btn txt" data-a="close">Not now</button></div>`,
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
 };
-function open(name, arg){ cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; tick(); }
-const close = () => { cur = null; if (dlg.open) dlg.close(); };
+function open(name, arg){
+ const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.scrollTop = 0; tick();
+ if (was) move(dlg.firstElementChild, [{opacity:0, translate:'28px 0'}, {opacity:1, translate:'0 0'}], 420, SMOOTH);
+}
+/* The real pop-up closes at once, so nothing waits on motion. A lifeless copy slides away. */
+function close(){
+ cur = null; if (!dlg.open) return;
+ let g = null; const r = dlg.getBoundingClientRect(), y = dlg.scrollTop;
+ if (!calm()) { g = dlg.cloneNode(true); g.className = 'ghost'; g.inert = true; g.removeAttribute('id'); g.removeAttribute('aria-labelledby'); g.setAttribute('aria-hidden', 'true'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.style.cssText = `top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px`; }
+ dlg.close(); dlg.style.translate = '';
+ if (!g) return;
+ const s = document.createElement('div'); s.className = 'shade'; document.body.append(s, g); g.scrollTop = y;
+ move(s, [{opacity:1}, {opacity:0}], 300, 'ease-out'); s.style.opacity = 0;
+ const out = innerWidth < 760 ? [{translate:'0 0'}, {translate:`0 ${innerHeight - r.top + 20}px`}] : [{opacity:1, scale:1}, {opacity:0, scale:.95}];
+ move(g, out, 300, 'cubic-bezier(.4,0,.7,.4)'); Object.assign(g.style, out[1]); // rests where the motion ends
+ setTimeout(() => { s.remove(); g.remove(); }, 320);
+}
+dlg.addEventListener('cancel', e => { e.preventDefault(); close(); });
+/* pull a pop-up down by its title to close it, unless something was typed */
+let pull = null;
+dlg.addEventListener('pointerdown', e => { const h = e.target.closest('.hd'); if (!h || e.button || e.target.closest('button')) return; pull = {y:e.clientY, t:e.timeStamp, d:0, v:0}; try { h.setPointerCapture(e.pointerId); } catch {} });
+dlg.addEventListener('pointermove', e => { if (!pull) return; const d = Math.max(0, e.clientY - pull.y); pull.v = (d - pull.d) / Math.max(1, e.timeStamp - pull.t); pull.t = e.timeStamp; pull.d = d; dlg.style.translate = `0 ${cur?.touched ? d / 5 : d}px`; });
+const letGo = e => { if (!pull) return; const {d, v} = pull; pull = null; if (e.type === 'pointerup' && !cur?.touched && (d > 130 || (d > 24 && v > .5))) return close(); const at = dlg.style.translate; dlg.style.translate = ''; if (d) move(dlg, [{translate:at}, {translate:'0 0'}], 450, SPRING); };
+dlg.addEventListener('pointerup', letGo); dlg.addEventListener('pointercancel', letGo);
 dlg.addEventListener('input', () => { if (cur) cur.touched = true; });
 dlg.addEventListener('click', e => { if (e.target === dlg && !cur?.touched) close(); });
 dlg.addEventListener('close', () => { if (!dlg.open) cur = null; });
@@ -417,7 +474,7 @@ const F = {
  },
  async needother(v){ await ask('other', v.text.trim()); },
  async item(v, a){ const [l, id] = a.split('/'), text = v.text.trim(); if (!text) return 'Write something first.'; await (id ? patch(`items/${id}`, {text}) : put(`items/${newId()}`, {own:1, l, text, done:false, t:Date.now()})); },
- async born(v){ const t = new Date(v.bt).getTime(); if (!t || t > Date.now() + MIN) return FUT; const first = !after(); if (await patch('settings/main', {phase:'after', birthT:t, birthType:v.type || null})) { if (first) { if (get('live/now')?.c) put('live/now', {c:null}); tab = 'today'; scrollTo(0, 0); toast('Welcome to the world, Isabella'); } render(); } },
+ async born(v){ const t = new Date(v.bt).getTime(); if (!t || t > Date.now() + MIN) return FUT; const first = !after(); if (await patch('settings/main', {phase:'after', birthT:t, birthType:v.type || null})) { if (first) { if (get('live/now')?.c) put('live/now', {c:null}); tab = 'today'; scrollTo(0, 0); toast('Welcome to the world, Isabella'); petals(); } render(); } },
  async notes(v){ if (await patch('settings/main', {notes:v.notes.trim()})) toast('Saved'); },
  async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit, noKicks:!v.kicks})) toast('Saved'); },
  async entry(v, a){
@@ -459,26 +516,30 @@ async function ask(what, text){
 const setK = k => { if (demo) demo.kicks = k; else { kicks = k; LS.set('mi-kicks', k ? JSON.stringify(k) : null); } render(); };
 const getK = () => demo ? demo.kicks : kicks;
 const A = {
- tab(v){ tab = v; close(); render(); scrollTo(0, 0); emit('tab-' + v); },
+ tab(v){ const again = tab === v && !dlg.open; tab = v; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); emit('tab-' + v); },
  warn(){ if (tab !== 'signs') return A.signs(); const f = from; A.tab(f?.tab || 'today'); scrollTo(0, f?.y || 0); },
- signs(){ if (tab !== 'signs') from = {tab, y:scrollY}; A.tab('signs'); }, sheet(v, a){ open(v, a); }, close, seg(v){ seg = v; render(); },
+ signs(){ if (tab !== 'signs') from = {tab, y:scrollY}; A.tab('signs'); }, sheet(v, a){ open(v, a); }, close,
+ seg(v){
+  const at = () => +($('.thumb')?.style.getPropertyValue('--i') || 0), a = at(); seg = v; render(); const b = at(); if (a === b) return;
+  move($('.thumb'), [{translate:`${a * 100}% 0`}, {translate:`${b * 100}% 0`}], 500, SPRING); move($('.seg [aria-pressed=true]'), [{color:'var(--ink)'}, {color:'var(--on)'}], 260, 'ease-in'); move($('#listc'), [{opacity:0, translate:`${b > a ? 28 : -28}px 0`}, {opacity:1, translate:'0 0'}], 420, SMOOTH);
+ },
  async need(v){
   close(); if (v === 'other') return open('needother');
   if (busyNeeds.has(v)) return; busyNeeds.add(v);
-  try { const e = log('need').find(o => o.by === 'mama' && o.what === v && o.s < 2 && Date.now() - o.t < DAY); if (e) toast(`Already asked. Tap “Got it” when you have it.`); else await ask(v); } finally { busyNeeds.delete(v); }
+  try { const e = log('need').find(o => o.by === 'mama' && o.what === v && o.s < 2 && Date.now() - o.t < DAY); if (e) toast(`Already asked. Tap “Got it” when you have it.`); else { popNext(`#needs [data-v=${v}]`); await ask(v); } } finally { busyNeeds.delete(v); }
  },
  async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); emit('needgo'); if (!demo) cloud.notify(p); } },
  async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); emit('needdone'); } },
  async con(){
   const c = get('live/now')?.c;
-  if (!c) { if (await put('live/now', {c:Date.now()})) emit('constart'); return; }
+  popNext('#t-con'); if (!c) { if (await put('live/now', {c:Date.now()})) emit('constart'); return; }
   if (Date.now() - c < 2000) return; // a double tap, not a contraction
   const end = Date.now(); if (await addLog({k:'con', t:c, end}, 'c' + c)) { await put('live/now', {c:null}); emit('conend'); }
  },
  async conx(){ await put('live/now', {c:null}); },
- kick0(){ setK({t:Date.now(), n:0}); }, kick(){ const k = getK(); if (k) setK({...k, n:k.n + 1}); }, kickx(){ setK(null); },
+ kick0(){ setK({t:Date.now(), n:0}); }, kick(){ const k = getK(); if (k) { popNext('[data-a=kick]'); setK({...k, n:k.n + 1}); } }, kickx(){ setK(null); },
  async kicksave(){ const k = getK(); if (k && await addLog({k:'kick', t:k.t, end:Date.now(), n:k.n})) { setK(null); toast('Saved'); } },
- async tick(id, l){ const i = items(l).find(x => x.id === id); if (i) await patch(`items/${id}`, {done:!i.done}); emit('tick'); },
+ async tick(id, l){ const i = items(l).find(x => x.id === id); if (i && !i.done) popNext(`[data-a=tick][data-v="${CSS.escape(id)}"] i`); if (i) await patch(`items/${id}`, {done:!i.done}); emit('tick'); },
  async itemgone(a){ const id = a.split('/')[1]; close(); if (await patch(`items/${id}`, {gone:true})) toast('Removed', 'Undo', () => patch(`items/${id}`, {gone:false})); },
  async medgone(p){ close(); if (await patch(p, {gone:true})) toast('Removed', 'Undo', () => patch(p, {gone:false})); },
  async medforce(j){ const {e} = JSON.parse(j); close(); await save(`log/${ym(e.t)}/e/${newId()}`, e, 'med'); },
@@ -504,6 +565,7 @@ const A = {
  next(){ step(1); }, back(){ step(-1); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
+document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
 document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); });
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
@@ -566,6 +628,7 @@ function spot(){
  if (!t || t.closest('nav,.top')) return scrollTo(0, 0);
  const r = t.getBoundingClientRect(), up = $('.top').offsetHeight + 16, room = c.getBoundingClientRect().top;
  scrollTo(0, Math.max(0, scrollY + r.top - Math.max(up, (up + room - r.height) / 2)));
+ move(c, [{opacity:0, scale:.95}, {opacity:1, scale:1}], 420, SMOOTH);
 }
 
 /* ---------- start ---------- */
