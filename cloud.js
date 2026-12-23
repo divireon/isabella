@@ -69,7 +69,7 @@ async function flush(){
  try { while (box.length) {
   const o = box[0], r = await send(o); if (r === 'later') break;
   box.shift(); ls.set('mi-box', box.length ? {uid, box} : null);
-  if (r === 'no') lost++; else if (o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) notify(o.p);
+  if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || (o.d?.k === 'note' && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
  } } finally { flushing = false; onChange(); }
  if (lost) onDrop(lost);
 }
@@ -122,7 +122,7 @@ async function password(p){ const {error} = await sb.auth.updateUser({password:p
 async function logout(){
  try { const s = await subNow(); if (s) { await timed(sb.from('push_subs').delete().eq('endpoint', s.endpoint)); await s.unsubscribe(); } } catch {}
  await sb.auth.signOut({scope:'local'});
- for (const k of ['mi-cache', 'mi-box', 'mi-uid', 'mi-member', 'mi-role', 'mi-kicks']) ls.set(k, null);
+ for (const k of ['mi-cache', 'mi-box', 'mi-uid', 'mi-member', 'mi-role', 'mi-kicks', 'mi-note']) ls.set(k, null);
  location.reload();
 }
 

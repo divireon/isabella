@@ -1,6 +1,6 @@
 'use strict';
 /* Keeps the app openable offline, and shows alerts. Never stores anything from the database. */
-const NAME = 'isabella-2.7.0', OK = [self.location.origin, 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
+const NAME = 'isabella-2.8.0', OK = [self.location.origin, 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
 const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js';
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => Promise.all([c.addAll(['./', 'index.html', 'look.js', 'cloud.js', 'app.js', 'manifest.webmanifest', 'icon-192.png'].map(u => new Request(u, {cache:'reload'}))), c.add(SDK).catch(() => {})])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('isabella-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
