@@ -33,7 +33,7 @@ const P = {
  diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', star:'M12 2.4L14.53 8.52L21.13 9.03L16.09 13.33L17.64 19.77L12 16.3L6.36 19.77L7.91 13.33L2.87 9.03L9.47 8.52z',
  alert:'M12 4l9 16H3zM12 10v4M12 17h.01', x:'M6 6l12 12M18 6L6 18', check:'M5 13l4 4L19 7', phone:'M6 3h4l1 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 1v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
  water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14', kick:'M7 4c3 0 3 5 3 8 0 2 6 1 8 4 1 2 0 4-2 4H8c-3 0-4-3-4-6 0-4 0-10 3-10z',
- pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
+ cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const face = m => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="${['M8 17c2-3 6-3 8 0','M8.500 16.300c2-1.500 5-1.500 7 0','M8.500 15.500h7','M8.500 14.800c2 1.800 5 1.800 7 0','M8 14c1 4.500 7 4.500 8 0z'][m]}"/></svg>`;
@@ -71,6 +71,15 @@ const notes = () => all('notes').filter(e => e.t && LOVE[e.what]).sort((a, b) =>
 const asleep = () => get('live/sleep')?.s || 0;
 /* time asleep between two moments; overlapping entries only count once */
 const slept = (a, b) => { let n = 0, to = a; const s = asleep(); for (const [x, y] of [...log('slp').map(e => [e.t, e.end]), ...(s ? [[s, Date.now()]] : [])].sort((p, q) => p[0] - q[0])) { const f = Math.max(x, to), u = Math.min(y, b); if (u > f) { n += u - f; to = u; } } return n; };
+/* appointments, read from the family's Apple calendar by the server */
+const cal = () => get('live/cal') || {};
+const midnight = d => new Date(d + 'T00:00').getTime();
+const appts = () => (cal().ev || []).map(e => { const s = e.d ? midnight(e.d) : e.t || new Date(e.w).getTime(); return {...e, s, end:e.d ? (e.de ? midnight(e.de) : s + DAY) : s + Math.max(e.m || 0, 30) * MIN}; }).filter(e => e.s && e.end > Date.now()).sort((a, b) => a.s - b.s);
+const apptWhen = e => { const k = dkey(e.s), x = new Date(); x.setDate(x.getDate() + 1); const day = k === dkey(Date.now()) ? 'Today' : k === dkey(x) ? 'Tomorrow' : new Date(e.s).toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}); return e.d ? day : `${day} at ${clock(e.s)}`; };
+let calTry = 0;
+function freshCal(){ const n = Date.now(); if (demo || !db || document.hidden || navigator.onLine === false || !cal().on || n - cal().at < 15 * MIN || n - calTry < 5 * MIN) return; calTry = n; cloud.calendar({action:'refresh'}); }
+const CALERR = {link:'That isn’t an Apple calendar link. It should start with webcal:// and have icloud.com in it.', gone:'Apple says that calendar isn’t public. Check that Public Calendar is on, then copy the link again.', big:'That calendar is too big. Try one with only appointments in it.', busy:'Apple’s calendar isn’t answering right now. Try again in a minute.'};
+const calErr = r => CALERR[r?.error] || 'Couldn’t reach the calendar. Check the connection and try again.';
 const errText = e => ({quota_exceeded:'Storage is full. Remove some journal photos.', invalid_argument:'This account can’t save here yet. Try signing out and in again.', resource_exhausted:'Too many taps at once. Try again in a moment.'}[e?.code] || 'That didn’t save. Check the connection and try again.');
 
 function queued(p, fn){
@@ -109,7 +118,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '2.8.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '2.9.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -124,6 +133,7 @@ async function connect(){
  sub(db.doc('settings/main'), 'settings/main', true);
  sub(db.doc('live/now'), 'live/now', true);
  sub(db.doc('live/sleep'), 'live/sleep', true);
+ sub(db.doc('live/cal'), 'live/cal', true);
  sub(db.doc(me()), me(), true);
  for (const n of ['items', 'meds', 'notes', 'journal', me() + '/moods', me() + '/journal']) sub(db.collection(n), n);
  watchMonth(ym(Date.now())); watchMonth(prevYm(ym(Date.now())));
@@ -170,6 +180,11 @@ function quick(){
  <button class="tile" id="t-dia" data-a="sheet" data-v="dia">${ic('diaper')}Diaper${t(last('dia'))}</button>
  <button class="tile" id="t-med" data-a="sheet" data-v="med">${ic('pill')}Medicine${t(last('med'))}</button></div>${sleepRow()}</section>`;
 }
+const apptRow = (e, map) => `<li><div class="g"><b>${esc(e.n)}</b><small>${esc(apptWhen(e))}${e.l ? `<br>${map ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(e.l)}" target="_blank" rel="noopener">${esc(e.l)}</a>` : esc(e.l.split(', ')[0])}` : ''}</small></div></li>`;
+function apptCard(){
+ const c = cal(); if (!c.on) return ''; const l = appts();
+ return `<section class="card wide" id="appts"><h2>Appointments</h2>${l.length ? `<ul class="list">${l.slice(0, 2).map(e => apptRow(e)).join('')}</ul>` : '<p class="mute">Nothing coming up on the calendar.</p>'}${c.bad ? '<p class="mute">The calendar can’t be read right now, so this may be out of date. You can reconnect it in Settings.</p>' : ''}<div class="row">${l.length ? '<button class="btn alt" style="flex:1" data-a="sheet" data-v="appts">See them all</button>' : ''}<button class="btn alt" style="flex:1" data-a="asks">Our questions</button></div></section>`;
+}
 function sleepRow(){
  const s = asleep(), woke = Math.max(0, ...log('slp').map(e => e.end)), up = Date.now() - woke < DAY / 2;
  return `<div class="slp${s ? ' on' : ''}" id="slp">${ic(s ? 'nap' : 'sun')}<div class="g"><b>${s ? 'Isabella’s asleep' : up ? 'Isabella’s awake' : 'Isabella’s sleep'}</b><small>${s ? `<span data-len="${s}"></span>, since ${esc(clock(s))}` : up ? `For <span data-len="${woke}"></span>` : 'Tap when she dozes off'}</small></div><button class="btn" data-a="slp">${s ? 'She’s up' : 'Fell asleep'}</button></div>`;
@@ -197,13 +212,13 @@ function today(){
   return hero(`${hello()}, ${mama()}`, 'One thing at a time. You’re doing beautifully.') + `<main>${fromDad()}${alertCard()}
   <section class="card" id="contr"><h2>Contractions</h2>${c ? `<p>One is being timed now: <b data-el="${c}"></b></p>` : `<p class="mute">${last ? `Last one <span data-ago="${last.t}"></span>` : 'Tap when you feel one start, then again when it ends.'}</p>`}<button class="btn full" data-a="tab" data-v="timer">${ic('timer')} Open the timer</button></section>
   <section class="card" id="lists"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and questions</button></section>
-  ${needsCard()}
+  ${needsCard()}${apptCard()}
   <section class="card soft wide"><h2>When Isabella arrives</h2><p>Tap here and the app changes to feeds, diapers and your recovery. No rush at all, and either of you can do it.</p><button class="btn full" id="t-born" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section></main>`;
  }
  const ci = log('in').find(e => e.by === 'mama' && dkey(e.t) === dkey(Date.now()));
  return hero(`${hello()}, ${mama()}`, 'Isabella has you. This is where you get looked after.') + `<main>${fromDad()}
  <section class="card wide" id="ci"><h2>How are you doing?</h2>${ci ? `<p>You checked in at ${esc(clock(ci.t))}. That’s plenty for today.</p><button class="btn alt full" data-a="sheet" data-v="checkin">Check in again</button>` : `<p class="mute">About ten seconds. Skip anything you like.</p><button class="btn full" id="t-ci" data-a="sheet" data-v="checkin">${ic('heart')} Check in</button>`}</section>
- ${heavy()}${quick()}${needsCard()}${alertCard()}${recent()}</main>`;
+ ${heavy()}${quick()}${needsCard()}${apptCard()}${alertCard()}${recent()}</main>`;
 }
 function alertCard(){
  if (demo || !alertsAre || ['on', 'none'].includes(alertsAre) || LS.get('mi-noalerts')) return '';
@@ -228,7 +243,7 @@ function partnerToday(){
  return hero(`${hello()}, ${mate()}`, `Here’s how to look after ${mama()} today.`) + `<main>${alertCard()}
  <section class="card rose wide" id="reqs"><h2>${esc(mama())} is asking for</h2>${open.length ? `<ul class="list">${open.map(e => `<li><div class="g"><b>${esc(needText(e))}</b><small data-ago="${e.t}"></small></div>${e.s ? '' : `<button class="btn alt" data-a="needgo" data-v="${esc(e._p)}">On it</button>`}<button class="btn" data-a="needdone" data-v="${esc(e._p)}">Done</button></li>`).join('')}</ul>` : '<p>Nothing right now.</p>'}</section>
  <section class="card wide" id="help"><h2>What she needs today</h2><ul class="steps">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">${ci ? `From her check-in <span data-ago="${ci.t}"></span>.` : 'Good guesses for any day.'}</p></section>
- ${loveCard()}
+ ${loveCard()}${apptCard()}
  ${a ? quick() + recent() : `<section class="card"><h2>Contractions</h2>${c ? `<p>One is being timed now: <b data-el="${c}"></b></p>` : '<p class="mute">You can run the timer for her.</p>'}<button class="btn full" data-a="tab" data-v="timer">${ic('timer')} Open the timer</button></section><section class="card"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and questions</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}</main>`;
 }
 
@@ -361,7 +376,7 @@ function render(){
  }
  const n = !demo && role() === 'partner' ? log('need').filter(e => e.by === 'mama' && e.s === 0 && Date.now() - e.t < DAY).length : 0;
  document.title = (n ? `(${n}) ` : '') + 'Isabella';
- tick(); spot(); newNote();
+ tick(); spot(); newNote(); freshCal();
 }
 /* a few hearts the first time she sees something from Dad */
 function newNote(){
@@ -434,6 +449,8 @@ const SH = {
  early: a => { const x = JSON.parse(a); return `<div class="in">${head('Check before taking it')}<p>The last ${esc(x.e.name)} was logged ${esc(stamp(x.last))}. You set ${esc(x.every)} hours between doses, which is ${esc(stamp(x.last + x.every * HR))} or later.</p><button class="btn full" data-a="close">Don’t log it</button><button class="btn txt" data-a="medforce" data-v="${esc(a)}">It was already taken, log it</button></div>`; },
  checkin: a => { const e = a ? get(a) : {}, id = a?.split('/').pop(), pm = a ? get(`${me()}/moods/${id}`) || {} : {}, mine = role() === 'mama', sh = a ? has(e.mood) : false; return `<form data-f="checkin">${head(a ? 'Edit check-in' : mine ? 'How are you doing?' : `How is ${mama()}?`)}${hint()}${mine ? chips('mood', 'Mood', MOODS.map((m, i) => [i, face(i) + m]), pm.mood, 'faces') : ''}${chips('pain', 'Pain', PAIN.map((x, i) => [i, x]), e.pain)}${chips('bleed', 'Bleeding', BLEED.map((x, i) => [i, x]), e.bleed)}${chips('sleep', 'Sleep in the last day', SLEEP.map((x, i) => [i, x]), e.sleep)}${chips('ate', mine ? 'Have you eaten?' : 'Has she eaten?', [[1,'Yes'],[0,'Not yet']], e.ate)}${chips('water', 'Had some water?', [[1,'Yes'],[0,'Not yet']], e.water)}${mine ? field('note', 'A private note, if you like', pm.note, 'area', 'maxlength="1000"') + `<label class="sw"><input type="checkbox" name="share" value="1"${sh ? ' checked' : ''}> Let ${esc(mate())} see my mood this time</label><p class="mute">Your note always stays private. ${esc(Mate())} can see the pain, bleeding, sleep, food and water answers.</p>` : ''}${foot('Save', a)}</form>`; },
  needother: () => `<form data-f="needother">${head('What would help?')}${hint()}${field('text', 'In a few words', '', 'text', 'maxlength="80" required autocomplete="off"')}${foot(`Ask ${esc(mate())}`)}</form>`,
+ appts: () => `<div class="in">${head('Appointments')}${appts().length ? `<ul class="list">${appts().map(e => apptRow(e, 1)).join('')}</ul>` : '<p>Nothing coming up on the calendar.</p>'}<p class="mute">To add or change one, use Apple Calendar. It shows up here a little later.</p></div>`,
+ cal: () => { const c = cal(); return c.on ? `<div class="in">${head('Apple Calendar')}<p>${c.bad ? 'This calendar can’t be read anymore. Its link may have changed.' : `Showing <b>${esc(c.name || 'your calendar')}</b>, checked <span data-ago="${c.at}"></span>.`}</p><p class="mute">It checks by itself while the app is open. Apple can take a while to pass changes along.</p><button class="btn full" type="button" data-a="calcheck">Check now</button><button class="btn txt" type="button" data-a="caloff">Disconnect this calendar</button></div>` : `<form data-f="cal">${head('Apple Calendar')}<p>Your appointments can show up here for both of you.</p><ol class="steps"><li>In Apple Calendar, tap Calendars, then Add Calendar. Make one just for appointments and move them into it.</li><li>Tap the ⓘ next to it and turn on Public Calendar.</li><li>Tap Share Link, then Copy.</li><li>Paste it here.</li></ol>${field('url', 'Calendar link', '', 'text', 'placeholder="webcal://…" required maxlength="500" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"')}<p class="mute">Anyone who has the link can see everything in that calendar, so keep only appointments in it. The app stores the link privately and never shows it again.</p>${foot('Connect')}</form>`; },
  note: () => `<form data-f="note">${head(`A note for ${mama()}`)}${hint()}${field('text', 'A line or two is perfect', '', 'area', 'maxlength="280" required')}${foot('Send it')}</form>`,
  slp: a => { const now = a === 'now', e = now ? {t:asleep()} : a ? get(a) || {} : {}, n = Date.now(), at = (k, label, v) => `<div><label class="f" for="f-${k}">${label}</label><input type="datetime-local" id="f-${k}" name="${k}" value="${v ? localDT(v) : ''}"></div>`; return `<form data-f="slp">${head(now ? 'Fix the time' : !a ? 'Add a sleep' : e.end - e.t > 6 * HR ? 'Is this right?' : 'Edit sleep')}${hint()}${at('st', 'Fell asleep', e.t || n - HR)}${at('en', now ? 'Woke up. Leave this empty if she’s still asleep' : 'Woke up', now ? 0 : e.end || n)}${foot('Save', now ? '' : a)}</form>`; },
  item: a => { const [l, id] = a.split('/'), i = id && items(l).find(x => x.id === id); return `<form data-f="item">${head(i ? 'Edit' : l === 'ask' ? 'Add a question' : `Add to ${LISTN[l].toLowerCase()}`)}${field('text', l === 'ask' ? 'Your question' : 'What is it?', i?.text, 'text', 'maxlength="140" required autocomplete="off"')}<div class="err" role="alert"></div><button class="btn full" type="submit">Save</button>${i ? `<button class="btn txt" type="button" data-a="itemgone" data-v="${esc(a)}">Remove from the list</button>` : ''}</form>`; },
@@ -449,9 +466,10 @@ const SH = {
  ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
  ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}<label class="sw"><input type="checkbox" name="kicks" value="1"${s.noKicks ? '' : ' checked'}> Show the kick counter</label>${foot('Save')}
  <h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
+ <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Show the visits from your Apple Calendar.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
  <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p><button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
  <h3>Your account</h3><button class="btn alt full" type="button" data-a="sheet" data-v="pw">Change my password</button><button class="btn txt" type="button" data-a="signout">Sign out of this phone</button>
- <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
+ <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, appointments, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
  <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button></form>`; },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
@@ -515,6 +533,7 @@ const F = {
   const c = b.bleed === 4 ? 'bleed' : b.pain === 4 ? 'pain' : num(v.mood) === 0 && mine ? 'mood' : '';
   if (c && !tour) setTimeout(() => open('care', c), 0);
  },
+ async cal(v){ if (navigator.onLine === false) return 'You’re offline. Try again when you’re connected.'; const r = await cloud.calendar({action:'connect', url:v.url}); if (!r?.ok) return calErr(r); toast(r.count ? 'Your calendar is connected' : 'Connected. Nothing coming up yet'); },
  async note(v){ const t = v.text.trim(); if (!t) return 'Write something first.'; await sendLove('text', t); },
  async slp(v, a){
   const now = a === 'now', old = !now && a && get(a), n = Date.now(), at = (x, o) => o && x === localDT(o) ? o : new Date(x).getTime();
@@ -594,6 +613,9 @@ const A = {
  },
  async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); emit('needgo'); if (!demo) cloud.notify(p); } },
  async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); emit('needdone'); } },
+ asks(){ seg = 'ask'; A.tab('lists'); },
+ async calcheck(v, j, b){ b.disabled = true; b.textContent = 'Checking…'; const was = cal().at, r = await cloud.calendar({action:'refresh'}); for (let i = 0; i < 15 && cal().at === was; i++) await new Promise(y => setTimeout(y, 100)); if (cur?.name === 'cal') open('cal'); toast(r?.ok ? 'Up to date' : calErr(r)); },
+ async caloff(v, j, b){ b.disabled = true; const r = await cloud.calendar({action:'disconnect'}); b.disabled = false; if (r?.ok) { close(); toast('Calendar disconnected'); } else toast(calErr(r)); },
  sendlove(v){ close(); return v === 'text' ? open('note') : sendLove(v); },
  async love(p){ const e = get(p); if (!e || e.s) return; popNext(`#fromdad .loved[data-v="${CSS.escape(p)}"]`); if (await put(p, {...e, s:1})) { petals(8); toast(`${mate()} can see you loved it`); emit('love'); if (!demo) cloud.notify(p); } },
  async slp(){
@@ -665,6 +687,7 @@ function seed(phase, r){
   [2, 1, 3, 2, 3].forEach((m, i) => { const t = n - (i + 1) * DAY; L('i' + i, {k:'in', t, pain:1, bleed:2, sleep:1, ate:1, water:i % 2, mood:null}); if (r === 'mama') DM.set(`${me()}/moods/i${i}`, {t, mood:m, note:''}); });
   if (r === 'partner') { L('i9', {k:'in', t:n - 2 * HR, pain:2, bleed:1, sleep:1, ate:0, water:0, mood:null}); }
  } else [52, 40, 29, 17].forEach((m, i) => L('c' + i, {k:'con', t:n - m * MIN, end:n - m * MIN + (45 + i * 4) * 1000}));
+ { const x = new Date(n + 3 * DAY); x.setHours(10, 30, 0, 0); DM.set('live/cal', {on:true, at:n, name:'Practice', ev:[{n:a ? 'Practice visit for Isabella' : 'Practice checkup', l:'Sample Clinic, 1 Example Street', t:x.getTime(), m:30}]}); }
  if (r === 'mama') DM.set('notes/p1', {k:'note', by:'partner', t:n - 12 * MIN, what:'text', text:'This is a practice note. Dad’s real ones will land right here.', s:0});
  if (r === 'partner') { L('n1', {k:'need', t:n - 4 * MIN, what:'water', s:0}); L('n2', {k:'need', t:n - 2 * MIN, what:'nap', s:0}); }
 }

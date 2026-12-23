@@ -163,7 +163,8 @@ async function alertsOn(){
   return t.data?.sent ? '' : 'Alerts are set up, but the test didn’t arrive. Try again in a minute.';
  } catch { return 'Alerts couldn’t be turned on. Try again.'; }
 }
+async function calendar(body){ try { const {data, error} = await sb.functions.invoke('calendar', {body}); return error ? {error:'net'} : data; } catch { return {error:'net'}; } }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, start, login, logout, password, alerts, alertsOn, notify, latest, update, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
+return {db, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
 })();
