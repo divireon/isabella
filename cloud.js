@@ -244,5 +244,5 @@ async function alertsOn(){
 async function calendar(body){ try { const {data, error} = await sb.functions.invoke('calendar', {body}); return error ? {error:'net'} : data; } catch { return {error:'net'}; } }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, media, keepMedia, stream, upload, bin, peek, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
+return {db, media, keepMedia, stream, upload, bin, peek, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, waiting:p => box.some(o => o.p === p), watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
 })();

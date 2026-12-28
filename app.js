@@ -121,7 +121,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.3.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.3.1'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -424,7 +424,7 @@ async function shrink(file, side, q){
 async function still(file){
  const url = URL.createObjectURL(file), v = document.createElement('video'), on = n => new Promise((r, j) => { v.addEventListener(n, r, {once:true}); v.addEventListener('error', j, {once:true}); setTimeout(j, 6000); });
  v.muted = true; v.playsInline = true; v.preload = 'auto';
- try { const a = on('loadeddata'); v.src = url; v.load(); await a; const b = on('seeked'); v.currentTime = Math.min(.1, (v.duration || 1) / 2); await b; return await draw(v, v.videoWidth, v.videoHeight, 900, .8); }
+ try { const a = on('loadeddata'); v.src = url; v.load(); v.play().catch(() => {}); await a; v.pause(); const b = on('seeked'); v.currentTime = Math.min(.1, (v.duration || 1) / 2); await b; return await draw(v, v.videoWidth, v.videoHeight, 900, .8); }
  catch { return v.videoWidth ? {w:v.videoWidth, h:v.videoHeight} : null; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
 }
 
@@ -470,8 +470,10 @@ async function share(){
    x.ok = 1; tell(1);
   }
   if (up !== u) return;
+  const doc = {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain), ...(u.ed && {ed:1})};
+  try { await queued(u.path, () => db.doc(u.path).set(doc)); } catch (e) { throw e?.code === 'invalid_argument' ? {no:1} : {net:1}; } // straight to the real notes, even if practice mode is open now
+  if (up !== u) { if (u.isNew) await queued(u.path, () => db.doc(u.path).delete()); return; } // cancelled at the last moment
   cloud.bin.out(fresh.flatMap(x => [x.f, x.p]));
-  if (!await put(u.path, {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain), ...(u.ed && {ed:1})})) throw {net:1};
   if (!u.ed) cloud.notify(u.path); // edits stay quiet
   if (u.gone.length) cloud.bin.add(files({m:u.gone}), 0);
   if (up === u) up = null; toast(`Shared with ${other()}`); render();
@@ -480,6 +482,7 @@ async function share(){
   u.net = !!e?.net; u.err = e?.full ? 'The storage is full. Delete a few older videos, then try again.' : e?.big ? 'One of the videos is too big. Trim it in Photos and add it again.' : e?.no ? 'This account can’t share right now. Try signing out and in again.' : e?.lost ? 'The phone couldn’t open one of the photos again. Please add them once more.' : 'The connection dropped. It’s still here, as long as the app stays open.'; render();
  } finally { lock?.release?.().catch(() => {}); }
 }
+function dropUp(){ const u = up; up = null; u.ctl.abort(); cloud.bin.add(u.list.filter(x => x.file && x.f).flatMap(x => [x.f, x.p]).filter(Boolean), MIN); }
 addEventListener('online', () => { if (up?.err && up.net) share(); loadPhotos(); });
 
 /* full screen, swipe between them */
@@ -611,7 +614,7 @@ const F = {
   if (m.every && last && t - last.t < m.every * HR) { setTimeout(() => open('early', JSON.stringify({e, last:last.t, every:m.every})), 0); return; }
   await save(keep('', t), e);
  },
- async medset(v, a){ await patch(a, {name:v.name.trim(), dose:v.dose.trim(), every:num(v.every)}); toast('Saved'); },
+ async medset(v, a){ if (!v.name.trim()) return 'Add the medicine’s name.'; if (await patch(a, {name:v.name.trim(), dose:v.dose.trim(), every:num(v.every)})) toast('Saved'); },
  async checkin(v, a){
   const mine = role() === 'mama', old = a && get(a), t = old?.t || Date.now(), p = keep(a, t), id = p.split('/').pop();
   const b = {...(old || {by:role()}), k:'in', t, pain:num(v.pain), bleed:num(v.bleed), sleep:num(v.sleep), ate:num(v.ate), water:num(v.water)};
@@ -641,18 +644,20 @@ const F = {
  async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
  async entry(v, a){
   const p = pick, old = a && get(a), text = v.text.trim(), id = a ? a.split('/').pop() : newId(); await p.job; if (pick !== p) return;
-  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain), ...(a && {ed:1})};
+  const edit = a && (demo || old?.ed || !cloud.waiting(a)); // fixing one that hasn’t gone out yet still counts as new
+  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain), ...(edit && {ed:1})};
   if (!text && !p.list.length) return $('#sheet .err').textContent || 'Choose a photo or video first.';
   if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return; }
-  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!a) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return; }
+  if (up?.path === `journal/${id}`) return 'Your last change to this one is still being shared. Wait for it to finish, then try again.';
+  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!edit) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return; }
   if (up) return 'Your last moment is still being shared. Wait for it to finish, then try again.';
   if (used() + add.reduce((n, x) => n + (x.v ? x.file.size : 1.2e6), 0) > ROOM) return 'There isn’t room for that. Delete a few older videos first.';
-  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!a, pct:0, err:''}; share();
+  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!edit, isNew:!a, pct:0, err:''}; share();
  }
 };
 async function save(p, d){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); } }
 async function remove(p){
- const old = get(p); if (!old) return; const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
+ const old = get(p); if (!old) return; if (!demo && up?.path === p) dropUp(); const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
  if (old.k === 'in' && get(mp)) extra.push([mp, get(mp)]);
  const fs = p.startsWith('journal/') ? files(old) : [];
  if (!await del(p)) return;
@@ -708,7 +713,7 @@ const A = {
  },
  view(p, i){ openView(p, +i); }, unview(){ closeView(); }, moremoments(){ momentsShown += 12; render(); },
  unpick(i){ if (!pick) return; const [x] = pick.list.splice(+i, 1); if (x?.f && !x.file) pick.gone.push(x); if (cur) cur.touched = true; drawPicks(); },
- upagain(){ share(); }, updrop(){ const u = up; if (!u) return; up = null; u.ctl.abort(); cloud.bin.add(u.list.filter(x => x.file && x.f).flatMap(x => [x.f, x.p]).filter(Boolean), MIN); render(); toast('Not shared'); },
+ upagain(){ share(); }, updrop(){ if (!up) return; dropUp(); render(); toast('Not shared'); },
  morenotes(){ keptShown += 10; render(); },
  async con(){
   const c = get('live/now')?.c;
@@ -737,7 +742,7 @@ const A = {
  async getupdate(v, j, b){ if (up) return toast('Your moment is still being shared. Update after that.'); b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
  noalerts(){ LS.set('mi-noalerts', '1'); render(); }, reload(){ location.reload(); }, signout(){ open('signout'); }, reallyout(){ cloud.logout(); },
  tourmenu(){ open('tourmenu'); }, tour(k){ startTour(k); },
- play(){ close(); const r = demo?.role || role() || 'mama', ph = demo ? after() : (S().phase === 'after'); seed(ph ? 'after' : 'before', r); tour = null; tab = 'today'; render(); scrollTo(0, 0); },
+ play(){ close(); const r = demo?.role || role() || 'mama', ph = demo ? after() : (S().phase === 'after'); seed(ph ? 'after' : 'before', r); tour = null; tab = 'today'; $('#toast').textContent = ''; render(); scrollTo(0, 0); },
  flip(){ seed(after() ? 'before' : 'after', demo.role); tab = 'today'; render(); scrollTo(0, 0); },
  leave(){ demo = null; tour = null; DM.clear(); close(); tab = 'today'; $('#toast').textContent = ''; render(); scrollTo(0, 0); },
  next(){ step(1); }, back(){ step(-1); }
