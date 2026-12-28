@@ -121,7 +121,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.1.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.2.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -471,7 +471,8 @@ async function share(){
   }
   if (up !== u) return;
   cloud.bin.out(fresh.flatMap(x => [x.f, x.p]));
-  if (!await put(u.path, {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain)})) throw {net:1};
+  if (!await put(u.path, {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain), ...(u.ed && {ed:1})})) throw {net:1};
+  if (!u.ed) cloud.notify(u.path); // edits stay quiet
   if (u.gone.length) cloud.bin.add(files({m:u.gone}), 0);
   if (up === u) up = null; toast(`Shared with ${other()}`); render();
  } catch (e) {
@@ -640,13 +641,13 @@ const F = {
  async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
  async entry(v, a){
   const p = pick, old = a && get(a), text = v.text.trim(), id = a ? a.split('/').pop() : newId(); await p.job; if (pick !== p) return;
-  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain)};
+  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain), ...(a && {ed:1})};
   if (!text && !p.list.length) return $('#sheet .err').textContent || 'Choose a photo or video first.';
   if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return emit('entry'); }
-  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); toast(a ? 'Saved' : `Shared with ${other()}`); return emit('entry'); }
+  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!a) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return emit('entry'); }
   if (up) return 'Your last moment is still being shared. Wait for it to finish, then try again.';
   if (used() + add.reduce((n, x) => n + (x.v ? x.file.size : 1.2e6), 0) > ROOM) return 'There isn’t room for that. Delete a few older videos first.';
-  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, pct:0, err:''}; share(); emit('entry');
+  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!a, pct:0, err:''}; share(); emit('entry');
  }
 };
 async function save(p, d, ev){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); emit(ev); } }

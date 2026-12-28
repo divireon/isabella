@@ -79,7 +79,7 @@ async function flush(){
   const o = box[0], r = await send(o); if (r === 'later') break;
   box.shift(); ls.set('mi-box', box.length ? {uid, box} : null);
   if (early.has(o)) { early.get(o)(r); early.delete(o); } // whoever tapped it is still waiting and takes it from here
-  else if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || (o.d?.k === 'note' && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
+  else if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || ((o.d?.k === 'note' || (o.kind === 'set' && o.d && o.p.startsWith('journal/') && !o.d.ed && o.at - o.d.t < 36e5)) && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
  } } finally { flushing = false; early.forEach(r => r('later')); early.clear(); onChange(); }
  if (lost) onDrop(lost);
 }
