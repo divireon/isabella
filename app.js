@@ -120,7 +120,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.0.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.0.1'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -243,10 +243,9 @@ function partnerToday(){
   if (has(ci.sleep) && ci.sleep <= 1) t.push('She slept under 4 hours. Take Isabella so she can lie down.');
   if (has(ci.mood) && ci.mood < 2) t.push('She shared that today feels hard. Sit with her and just listen.');
  }
- if (!t.length) t.push(...(a ? ['Bring her water and a snack without asking.', 'Take the next diaper.', 'Offer her an hour of sleep.'] : ['Refill her water bottle.', 'Rub her back or feet.', 'Do one thing on the to-do list.']));
  return hero(`${hello()}, ${mate()}`, `Here’s how to look after ${mama()} today.`) + `<main>${alertCard()}
  <section class="card rose wide" id="reqs"><h2>${esc(mama())} is asking for</h2>${open.length ? `<ul class="list">${open.map(e => `<li><div class="g"><b>${esc(needText(e))}</b><small data-ago="${e.t}"></small></div>${e.s ? '' : `<button class="btn alt" data-a="needgo" data-v="${esc(e._p)}">On it</button>`}<button class="btn" data-a="needdone" data-v="${esc(e._p)}">Done</button></li>`).join('')}</ul>` : '<p>Nothing right now.</p>'}</section>
- <section class="card wide" id="help"><h2>What she needs today</h2><ul class="steps">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">${ci ? `From her check-in <span data-ago="${ci.t}"></span>.` : 'Good guesses for any day.'}</p></section>
+ ${t.length ? `<section class="card wide" id="help"><h2>What she needs today</h2><ul class="steps">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">From her check-in <span data-ago="${ci.t}"></span>.</p></section>` : ''}
  ${loveCard()}${apptCard()}
  ${a ? quick() + recent() : `<section class="card wide"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}</main>`;
 }
