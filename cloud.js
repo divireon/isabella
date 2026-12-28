@@ -5,6 +5,7 @@ window.cloud = (() => {
 const URL_ = 'https://nkjoarivzbxzyihamlgd.supabase.co', KEY = 'sb_publishable_1ZR3pctJx7Py7O25ue4FSg_PLhkcIWh';
 const sb = supabase.createClient(URL_, KEY, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false}});
 const ls = {get:k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set:(k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }};
+let ready = false, quick = false, go, begun = new Promise(r => go = r); // quick: showing this phone's own copy while the sign-in is checked
 let uid = null, C = new Map(), box = [], subs = [], loaded = new Set(), busy = new Map(), onChange = () => {}, onDrop = () => {}, idle = () => true, chan = null, flushing = false, ct;
 
 const mineP = () => `data/users/${uid}/`;
@@ -13,7 +14,7 @@ const isPhoto = p => /(^|\/)photos\/[^/]+$/.test(p);
 const kids = pre => [...C].filter(([k]) => k.startsWith(pre + '/') && !k.slice(pre.length + 1).includes('/'));
 const held = p => busy.has(p) || box.some(o => o.p === p);
 const timed = q => q.abortSignal(AbortSignal.timeout(9000));
-const keepCache = () => { clearTimeout(ct); ct = setTimeout(() => { if (uid) ls.set('mi-cache', {uid, d:[...C].filter(([k]) => !isPhoto(k))}); }, 400); };
+const keepCache = () => { clearTimeout(ct); ct = setTimeout(() => { if (uid) ls.set('mi-cache', {uid, full:quick || loaded.has('settings/main'), d:[...C].filter(([k]) => !isPhoto(k))}); }, 400); };
 
 const snap = (p, d, cached) => ({id:p.split('/').pop(), exists:!!d, data:() => d, metadata:{fromCache:!!cached}});
 function tell(s){
@@ -26,6 +27,7 @@ const tellPath = p => { subs.forEach(s => { if (s.one ? s.pre === p : p.startsWi
 
 /* ---- reading ---- */
 async function load(s){
+ if (!ready) return false; // asking before the sign-in is confirmed would come back empty
  const own = isMine(s.pre + '/') || isMine(s.pre), base = own ? rel(s.pre) : s.pre, tab = own ? 'private_docs' : 'shared_docs', rows = [];
  for (let i = 0; ; i += 500) {
   let q = sb.from(tab).select('path,data'); if (own) q = q.eq('user_id', uid);
@@ -52,6 +54,13 @@ async function send(o){
  return r.status >= 400 && r.status < 500 && ![401, 408, 429].includes(r.status) ? 'no' : 'later';
 }
 function wait(o){ box.push(o); if (!ls.set('mi-box', {uid, box})) { box.pop(); return false; } onChange(); return true; }
+/* Tapped before the sign-in check has finished: keep it on the phone at once, then see how sending it goes. */
+const early = new Map();
+async function hold(o){
+ if (!wait(o)) return 'later'; const sent = new Promise(r => early.set(o, r)); onChange();
+ if (await begun) return sent;
+ early.delete(o); const b = ls.get('mi-box')?.box.filter(x => x.p !== o.p || x.at !== o.at); ls.set('mi-box', b?.length ? {uid:ls.get('mi-uid'), box:b} : null); return 'out';
+}
 async function write(p, kind, d){
  const old = C.get(p), had = C.has(p);
  if (kind === 'merge' && isMine(p)) { d = {...old, ...d}; kind = 'set'; }
@@ -59,21 +68,23 @@ async function write(p, kind, d){
  const o = {p, kind, d, at:Date.now()}, back = () => { had ? C.set(p, old) : C.delete(p); tellPath(p); };
  busy.set(p, (busy.get(p) || 0) + 1); tellPath(p);
  try {
-  const r = box.length || navigator.onLine === false ? 'later' : await send(o);
+  const r = !ready ? await hold(o) : box.length || navigator.onLine === false ? 'later' : await send(o);
+  if (r === 'out') { back(); throw {code:'unavailable'}; }
   if (r === 'no') { back(); throw {code:'invalid_argument'}; }
-  if (r === 'later' && !wait(o)) { back(); throw {code:'unavailable'}; }
+  if (r === 'later' && !box.includes(o) && !wait(o)) { back(); throw {code:'unavailable'}; }
  } finally { const n = busy.get(p) - 1; n ? busy.set(p, n) : busy.delete(p); }
 }
 async function flush(){
- if (flushing || !uid || !box.length) return; flushing = true; let lost = 0;
+ if (flushing || !ready || !uid || !box.length) return; flushing = true; let lost = 0;
  try { while (box.length) {
   const o = box[0], r = await send(o); if (r === 'later') break;
   box.shift(); ls.set('mi-box', box.length ? {uid, box} : null);
-  if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || (o.d?.k === 'note' && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
- } } finally { flushing = false; onChange(); }
+  if (early.has(o)) { early.get(o)(r); early.delete(o); } // whoever tapped it is still waiting and takes it from here
+  else if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || (o.d?.k === 'note' && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
+ } } finally { flushing = false; early.forEach(r => r('later')); early.clear(); onChange(); }
  if (lost) onDrop(lost);
 }
-const again = async () => { if (!uid) return; await flush(); await reload(); };
+const again = async () => { if (!uid || !ready) return; await flush(); await reload(); };
 addEventListener('online', again);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
 setInterval(() => { if (box.length) flush(); else if (uid && subs.some(s => !loaded.has(s.pre))) reload(); }, 12000);
@@ -81,6 +92,7 @@ setInterval(() => { if (box.length) flush(); else if (uid && subs.some(s => !loa
 const doc = p => ({
  async get(){
   if (C.has(p)) return snap(p, C.get(p));
+  if (!ready && !await begun) return snap(p, null, true);
   const own = isMine(p); let q = sb.from(own ? 'private_docs' : 'shared_docs').select('data').eq('path', own ? rel(p) : p); if (own) q = q.eq('user_id', uid);
   try { const {data, error} = await timed(q.limit(1)); return error ? snap(p, null, true) : snap(p, data[0]?.data); } catch { return snap(p, null, true); }
  },
@@ -97,25 +109,32 @@ function live(){
 }
 
 /* ---- signing in ---- */
+/* Opens straight away with what this phone saved last time. start() then checks the sign-in and fetches anything new. */
+function peek(){
+ const was = ls.get('mi-uid'), c = ls.get('mi-cache'), b = ls.get('mi-box');
+ if (!was || ls.get('mi-member') !== was || c?.uid !== was || !(c.full || c.d.some(([k]) => k === 'settings/main'))) return false;
+ uid = was; C = new Map(c.d); box = b?.uid === was ? b.box : []; return quick = true;
+}
+function stop(why){ go(false); begun = new Promise(r => go = r); clearTimeout(ct); ready = quick = false; uid = null; C = new Map(); box = []; subs = []; loaded.clear(); return why; }
 async function start(){
  const was = ls.get('mi-uid'), slow = {error:{name:'AuthRetryableFetchError'}};
  const {data, error} = await Promise.race([sb.auth.getSession().catch(() => slow), new Promise(r => setTimeout(() => r(slow), 5000))]);
  const net = error?.name === 'AuthRetryableFetchError'; // weak or no connection: keep going with what this phone has
  uid = data?.session?.user?.id || (net ? was : null);
- if (!uid) return net ? 'offline' : 'login';
+ if (!uid) return stop(net ? 'offline' : 'login');
  if (was && was !== uid) { ls.set('mi-cache', null); ls.set('mi-box', null); }
  let known = ls.get('mi-member') === uid;
  let failed = false;
  const ask = async () => { try { const m = await timed(sb.from('members').select('user_id').eq('user_id', uid)); if (m.error) failed = true; else { known = m.data.length > 0; ls.set('mi-member', known ? uid : null); } } catch { failed = true; } };
  if (!known) await ask();
- if (!known) { uid = null; return failed ? 'offline' : 'notmember'; }
+ if (!known) return stop(failed ? 'offline' : 'notmember');
  ls.set('mi-uid', uid);
- const c = ls.get('mi-cache'), b = ls.get('mi-box');
- C = new Map(c?.uid === uid ? c.d : []); box = b?.uid === uid ? b.box : [];
- live(); flush(); alertsRefresh(); return 'ok';
+ if (!quick) { const c = ls.get('mi-cache'), b = ls.get('mi-box'); C = new Map(c?.uid === uid ? c.d : []); box = b?.uid === uid ? b.box : []; }
+ ready = true; go(true); live(); quick ? again() : flush(); alertsRefresh(); return 'ok';
 }
 async function login(email, password){
- const {error} = await sb.auth.signInWithPassword({email, password});
+ const {data, error} = await sb.auth.signInWithPassword({email, password}), id = data?.user?.id;
+ if (id && id !== ls.get('mi-uid')) for (const k of ['mi-cache', 'mi-box', 'mi-uid']) ls.set(k, null); // someone else’s saved copy
  return !error ? '' : error.status === 400 ? 'That email or password isn’t right.' : error.status === 429 ? 'Too many tries. Wait a minute, then try again.' : 'Can’t sign in right now. Check the connection.';
 }
 async function password(p){ const {error} = await sb.auth.updateUser({password:p}); return error ? error.message : ''; }
@@ -166,5 +185,5 @@ async function alertsOn(){
 async function calendar(body){ try { const {data, error} = await sb.functions.invoke('calendar', {body}); return error ? {error:'net'} : data; } catch { return {error:'net'}; } }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
+return {db, peek, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
 })();

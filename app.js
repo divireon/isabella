@@ -32,7 +32,7 @@ const P = {
  heart:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', bottle:'M9 9h6l1 3v8a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-8zM9.500 9V6h5v3M11 6V4a1 1 0 0 1 2 0v2M8 15h4',
  diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', star:'M12 2.4L14.53 8.52L21.13 9.03L16.09 13.33L17.64 19.77L12 16.3L6.36 19.77L7.91 13.33L2.87 9.03L9.47 8.52z',
  alert:'M12 4l9 16H3zM12 10v4M12 17h.01', x:'M6 6l12 12M18 6L6 18', check:'M5 13l4 4L19 7', phone:'M6 3h4l1 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 1v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
- water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14', kick:'M7 4c3 0 3 5 3 8 0 2 6 1 8 4 1 2 0 4-2 4H8c-3 0-4-3-4-6 0-4 0-10 3-10z',
+ water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14',
  cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -46,16 +46,18 @@ const LOVE = {hug:['A hug','hug'], love:['I love you','heart'], text:['A note','
 const ITEMS = {
  bag:['ID and insurance card','Hospital paperwork and birth plan','Phone and a long charger','Robe or comfy nightgown','Slippers and warm socks','Toiletries and lip balm','Comfy or nursing bra','Going-home outfit for Mom','Going-home outfit for Isabella','Soft blanket for Isabella','Snacks and a change of clothes for Dad'],
  todo:['Install the car seat and have it checked','Save the hospital and doctor numbers in this app','Choose a pediatrician','Wash the first tiny clothes','Put a few easy meals in the freezer','Arrange care for the house or pets'],
- ask:['When should I call about contractions?','Do you want me to count kicks?','What number do I call at night?']
+ plan:['Who can be in the room with me, and can they stay the whole time?','What are my choices for pain relief, and when can I ask for them?','Can I walk around, change positions, or use the shower or tub?','Can I eat and drink during labor?','How will you keep an eye on Isabella during labor?','When would you suggest starting or speeding up labor?','If I need a C-section, can Dad be there with me?','Can Isabella go straight onto my chest, skin to skin?','Can you wait a bit before cutting the cord, and can Dad cut it?','Can Isabella stay in our room, and who can help with her first feeding?'],
+ ask:['What number do I call at night?']
 };
-const LISTN = {bag:'Hospital bag', todo:'To do', ask:'Questions to ask'};
+// plan is the list before birth, ask takes its place afterwards
+const LISTN = {bag:'Hospital bag', todo:'To do', plan:'Birth plan questions', ask:'Questions to ask'}, SHORT = {bag:'Bag', todo:'To do', plan:'Birth plan', ask:'Questions'}, isQ = l => l === 'plan' || l === 'ask';
 
 /* ---------- data: real store and practice store share one shape ---------- */
 const R = new Map(), DM = new Map();
 let db = null, uid = null, state = 'loading', late = false, tab = 'today', demo = null, tour = null;
-let daysShown = 2, seg = null, from = null, kicks = null, busyNeeds = new Set();
+let daysShown = 2, seg = null, from = null, busyNeeds = new Set();
 const ok = new Set(), months = new Set(), queue = {};
-try { kicks = JSON.parse(LS.get('mi-kicks')); } catch {}
+LS.set('mi-kicks', null); // left over from the old kick counter
 const D = () => demo ? DM : R;
 const me = () => `data/users/${demo ? 'demo' : uid}/private`;
 const get = p => D().get(p);
@@ -118,18 +120,24 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '2.9.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.0.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
 const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().catch(() => 'none'); render(); } };
+let instant = false, lateT, signing = false;
 async function connect(){
  if (!cloud) { state = 'offline'; return render(); }
  cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !dlg.open && !document.activeElement?.matches('input,textarea'));
+ if (instant = cloud.peek()) openUp();
  let r; try { r = await cloud.start(); } catch { r = 'offline'; }
- if (r !== 'ok') { state = r; return render(); }
+ if (r === 'ok') { if (!instant) openUp(); return; }
+ if (instant) { instant = false; clearTimeout(lateT); db = uid = null; late = false; [R, ok, months].forEach(x => x.clear()); if (!demo) { tab = 'today'; close(); } }
+ state = r; render();
+}
+function openUp(){
  db = cloud.db; uid = cloud.uid(); state = 'open'; checkAlerts();
- setTimeout(() => { if (!ok.has('settings/main')) { late = true; render(); } }, navigator.onLine === false ? 50 : 10000);
+ lateT = setTimeout(() => { if (!ok.has('settings/main')) { late = true; render(); } }, navigator.onLine === false ? 50 : 10000);
  sub(db.doc('settings/main'), 'settings/main', true);
  sub(db.doc('live/now'), 'live/now', true);
  sub(db.doc('live/sleep'), 'live/sleep', true);
@@ -153,16 +161,15 @@ function desc(e){
  if (e.k === 'med') return e.name + (e.dose ? `, ${e.dose}` : '');
  if (e.k === 'slp') return `Slept ${len(e.end - e.t)}`;
  if (e.k === 'con') return `Contraction, ${mmss(e.end - e.t)}`;
- if (e.k === 'kick') return `${e.n} movement${e.n === 1 ? '' : 's'} in ${dur(e.end - e.t).replace('just now', 'under a minute')}`;
  if (e.k === 'need') return `Asked for ${needText(e).toLowerCase()}`;
  if (e.k === 'in') { const a = [has(e.pain) && `pain ${PAIN[e.pain].toLowerCase()}`, has(e.bleed) && `bleeding ${BLEED[e.bleed].toLowerCase()}`, has(e.sleep) && `slept ${SLEEP[e.sleep].toLowerCase()}`, e.ate === 1 && 'ate', e.ate === 0 && 'hasn’t eaten', e.water === 1 && 'had water', e.water === 0 && 'needs water'].filter(Boolean); return 'Check-in' + (a.length ? ': ' + a.join(', ') : ''); }
  return '';
 }
-const SHEETOF = {feed:'feed', dia:'dia', med:'med', in:'checkin', con:'span', kick:'span', slp:'slp'};
+const SHEETOF = {feed:'feed', dia:'dia', med:'med', in:'checkin', con:'span', slp:'slp'};
 const row = e => `<li><div class="g">${esc(desc(e))}<small>${esc(stamp(e.t))}${e.k === 'slp' ? ` to ${esc(clock(e.end))}` : ''} · ${esc(who(e.by))}</small></div>${SHEETOF[e.k] ? `<button class="e" data-a="sheet" data-v="${SHEETOF[e.k]}" data-arg="${esc(e._p)}" aria-label="Edit ${esc(desc(e))}">Edit</button>` : ''}</li>`;
 const rows = (a, none) => a.length ? `<ul class="list">${a.map(row).join('')}</ul>` : `<p class="mute">${none}</p>`;
 const tel = n => String(n || '').replace(/[^\d+*#,]/g, '');
-const call = (label, n, blank) => tel(n) ? `<a class="btn full" href="tel:${esc(tel(n))}">${ic('phone')} ${label}: ${esc(n)}</a>` : `<button class="btn alt full" data-a="sheet" data-v="settings">${blank}</button>`;
+const call = (label, n, blank) => tel(n) ? `<a class="btn full" href="tel:${esc(tel(n))}">${ic('phone')} ${label}: ${esc(n)}</a>` : blank ? `<button class="btn alt full" data-a="sheet" data-v="settings">${blank}</button>` : '';
 
 /* ---------- views ---------- */
 const hero = (title, sub, small) => `<div class="hero${small ? ' small' : ''}">${small ? '' : `<svg class="bow" viewBox="0 0 400 252" aria-hidden="true"><use href="#half" width="200" height="250"/><g transform="translate(400 0) scale(-1 1)"><use href="#half" width="200" height="250"/></g><rect x="180" y="48" width="40" height="46" rx="15" fill="url(#sat)"/><path d="M190 56C187 66 187 78 191 87M203 54C206 66 206 78 202 90" stroke="var(--b3)" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".6"/><use href="#rose" x="18" y="112" width="56" height="56"/><use href="#rose" x="326" y="112" width="56" height="56"/></svg>`}<div class="${small ? '' : 'txt'}"><h1>${esc(title)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div></div><div class="lace"></div>`;
@@ -183,7 +190,7 @@ function quick(){
 const apptRow = (e, map) => `<li><div class="g"><b>${esc(e.n)}</b><small>${esc(apptWhen(e))}${e.l ? `<br>${map ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(e.l)}" target="_blank" rel="noopener">${esc(e.l)}</a>` : esc(e.l.split(', ')[0])}` : ''}</small></div></li>`;
 function apptCard(){
  const c = cal(); if (!c.on) return ''; const l = appts();
- return `<section class="card wide" id="appts"><h2>Appointments</h2>${l.length ? `<ul class="list">${l.slice(0, 2).map(e => apptRow(e)).join('')}</ul>` : '<p class="mute">Nothing coming up on the calendar.</p>'}${c.bad ? '<p class="mute">The calendar can’t be read right now, so this may be out of date. You can reconnect it in Settings.</p>' : ''}<div class="row">${l.length ? '<button class="btn alt" style="flex:1" data-a="sheet" data-v="appts">See them all</button>' : ''}<button class="btn alt" style="flex:1" data-a="asks">Our questions</button></div></section>`;
+ return `<section class="card wide" id="appts"><h2>Appointments</h2>${l.length ? `<ul class="list">${l.slice(0, 2).map(e => apptRow(e)).join('')}</ul>` : '<p class="mute">Nothing coming up on the calendar.</p>'}${c.bad ? '<p class="mute">The calendar can’t be read right now, so this may be out of date. You can reconnect it in Settings.</p>' : ''}<div class="row">${l.length ? '<button class="btn alt" style="flex:1" data-a="sheet" data-v="appts">See them all</button>' : ''}<button class="btn alt" style="flex:1" data-a="asks">${after() ? 'Our questions' : 'Birth plan questions'}</button></div></section>`;
 }
 function sleepRow(){
  const s = asleep(), woke = Math.max(0, ...log('slp').map(e => e.end)), up = Date.now() - woke < DAY / 2;
@@ -208,10 +215,8 @@ function heavy(){
 function today(){
  if (role() === 'partner') return partnerToday();
  if (!after()) {
-  const c = get('live/now')?.c, last = log('con')[0];
   return hero(`${hello()}, ${mama()}`, 'One thing at a time. You’re doing beautifully.') + `<main>${fromDad()}${alertCard()}
-  <section class="card" id="contr"><h2>Contractions</h2>${c ? `<p>One is being timed now: <b data-el="${c}"></b></p>` : `<p class="mute">${last ? `Last one <span data-ago="${last.t}"></span>` : 'Tap when you feel one start, then again when it ends.'}</p>`}<button class="btn full" data-a="tab" data-v="timer">${ic('timer')} Open the timer</button></section>
-  <section class="card" id="lists"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and questions</button></section>
+  <section class="card wide" id="lists"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section>
   ${needsCard()}${apptCard()}
   <section class="card soft wide"><h2>When Isabella arrives</h2><p>Tap here and the app changes to feeds, diapers and your recovery. No rush at all, and either of you can do it.</p><button class="btn full" id="t-born" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section></main>`;
  }
@@ -239,24 +244,22 @@ function partnerToday(){
   if (has(ci.mood) && ci.mood < 2) t.push('She shared that today feels hard. Sit with her and just listen.');
  }
  if (!t.length) t.push(...(a ? ['Bring her water and a snack without asking.', 'Take the next diaper.', 'Offer her an hour of sleep.'] : ['Refill her water bottle.', 'Rub her back or feet.', 'Do one thing on the to-do list.']));
- const c = get('live/now')?.c;
  return hero(`${hello()}, ${mate()}`, `Here’s how to look after ${mama()} today.`) + `<main>${alertCard()}
  <section class="card rose wide" id="reqs"><h2>${esc(mama())} is asking for</h2>${open.length ? `<ul class="list">${open.map(e => `<li><div class="g"><b>${esc(needText(e))}</b><small data-ago="${e.t}"></small></div>${e.s ? '' : `<button class="btn alt" data-a="needgo" data-v="${esc(e._p)}">On it</button>`}<button class="btn" data-a="needdone" data-v="${esc(e._p)}">Done</button></li>`).join('')}</ul>` : '<p>Nothing right now.</p>'}</section>
  <section class="card wide" id="help"><h2>What she needs today</h2><ul class="steps">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">${ci ? `From her check-in <span data-ago="${ci.t}"></span>.` : 'Good guesses for any day.'}</p></section>
  ${loveCard()}${apptCard()}
- ${a ? quick() + recent() : `<section class="card"><h2>Contractions</h2>${c ? `<p>One is being timed now: <b data-el="${c}"></b></p>` : '<p class="mute">You can run the timer for her.</p>'}<button class="btn full" data-a="tab" data-v="timer">${ic('timer')} Open the timer</button></section><section class="card"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and questions</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}</main>`;
+ ${a ? quick() + recent() : `<section class="card wide"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}</main>`;
 }
 
 function timer(){
  const c = get('live/now')?.c, l = log('con'), hr = l.filter(e => Date.now() - e.t < HR);
  const gaps = hr.slice(0, -1).map((e, i) => e.t - hr[i+1].t), avg = a => a.reduce((x, y) => x + y, 0) / a.length, sess = l.filter(e => Date.now() - e.t < DAY);
- const k = demo ? demo.kicks : kicks;
  return hero('Contractions', '', 1) + `<main><section class="card" id="ctimer"><button class="big${c ? ' run' : ''}" id="t-con" data-a="con">${c ? `<b data-el="${c}"></b>Tap when it ends` : 'Tap when<br>one starts'}</button>
  ${c ? '<button class="btn txt" data-a="conx">Cancel, it wasn’t one</button>' : ''}
  <div class="stats"><div><b>${hr.length}</b><span>in the last hour</span></div><div><b>${hr.length ? mmss(avg(hr.map(e => e.end - e.t))) : '–'}</b><span>usual length</span></div><div><b>${gaps.length ? dur(avg(gaps)).replace('just now', '<1 min') : '–'}</b><span>start to start</span></div></div></section>
- <section class="card rose" id="when"><h2>When to call</h2>${S().whenCall ? `<p class="entry">${esc(S().whenCall)}</p>` : `<p>Ask ${your()} provider when to call about contractions, then write it here in their words.</p>`}<button class="btn txt" data-a="sheet" data-v="settings">${S().whenCall ? 'Change this' : 'Write it down'}</button>${call('Labor and delivery', S().ldPhone, 'Add the labor and delivery number')}<p class="mute">Call right away, whatever the timer says, if ${your()} water breaks, there’s bleeding like a period, Isabella is moving less than usual, or something feels wrong.</p></section>
+ <section class="card rose" id="when"><h2>When to call</h2>${S().whenCall ? `<p class="entry">${esc(S().whenCall)}</p>` : `<p>Ask ${your()} provider when to call about contractions, then write it here in their words.</p>`}<button class="btn txt" data-a="sheet" data-v="settings">${S().whenCall ? 'Change this' : 'Write it down'}</button>${call('Labor and delivery', S().ldPhone)}<p class="mute">Call right away, whatever the timer says, if ${your()} water breaks, there’s bleeding like a period, Isabella is moving less than usual, or something feels wrong.</p></section>
  <section class="card"><h2>Last 24 hours</h2>${rows(sess.slice(0, 30), 'None timed yet.')}</section>
- ${S().noKicks || after() ? '' : `<section class="card soft" id="kicks"><h2>Isabella’s kicks</h2>${k ? `<p>Counting for <b data-el="${k.t}"></b></p><button class="btn full" data-a="kick" style="min-height:84px;font-size:20px">${ic('kick')} Felt one: ${k.n}</button><div class="row sp"><button class="btn txt" data-a="kickx">Discard</button><button class="btn alt" data-a="kicksave">Finish and save</button></div>` : `<p>Only if ${your()} provider asked for it.</p><button class="btn full" data-a="kick0">${ic('kick')} Start counting</button>`}<p class="mute">There’s no single normal number. If Isabella is moving less than usual for her, call now. Don’t wait to finish a count.</p>${log('kick').length ? rows(log('kick').slice(0, 3), '') : ''}</section>`}</main>`;
+</main>`;
 }
 
 function items(l){
@@ -266,9 +269,9 @@ function items(l){
  return o.sort((a, b) => a.o - b.o);
 }
 function lists(){
- const tabs = after() ? ['ask', 'todo'] : ['bag', 'todo', 'ask'], cur = tabs.includes(seg) ? seg : tabs[0];
- return hero('Little lists', '', 1) + `<main>${after() ? `<button class="btn alt wide" data-a="tab" data-v="recovery">Back to recovery</button>` : ''}<div class="seg wide"><i class="thumb" style="--i:${tabs.indexOf(cur)};--c:${tabs.length}"></i>${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${LISTN[t].replace('Questions to ask', 'Questions').replace('Hospital bag', 'Bag')}</button>`).join('')}</div>
- <section class="card wide" id="listc"><h2>${LISTN[cur]}</h2><ul class="list">${items(cur).map(i => `<li><button class="tick" data-a="tick" data-v="${esc(i.id)}" data-arg="${cur}" aria-pressed="${i.done}"><i>${ic('check')}</i><span>${esc(i.text)}</span></button><button class="e" data-a="sheet" data-v="item" data-arg="${cur}/${esc(i.id)}" aria-label="Edit ${esc(i.text)}">Edit</button></li>`).join('')}</ul><button class="btn alt full" data-a="sheet" data-v="item" data-arg="${cur}/">${ic('plus')} Add ${cur === 'ask' ? 'a question' : 'something'}</button></section></main>`;
+ const tabs = after() ? ['ask', 'todo'] : ['bag', 'todo', 'plan'], cur = tabs.includes(seg) ? seg : tabs[0];
+ return hero('Little lists', '', 1) + `<main>${after() ? `<button class="btn alt wide" data-a="tab" data-v="recovery">Back to recovery</button>` : ''}<div class="seg wide"><i class="thumb" style="--i:${tabs.indexOf(cur)};--c:${tabs.length}"></i>${tabs.map(t => `<button data-a="seg" data-v="${t}" aria-pressed="${t === cur}">${SHORT[t]}</button>`).join('')}</div>
+ <section class="card wide" id="listc"><h2>${LISTN[cur]}</h2><ul class="list">${items(cur).map(i => `<li><button class="tick" data-a="tick" data-v="${esc(i.id)}" data-arg="${cur}" aria-pressed="${i.done}"><i>${ic('check')}</i><span>${esc(i.text)}</span></button><button class="e" data-a="sheet" data-v="item" data-arg="${cur}/${esc(i.id)}" aria-label="Edit ${esc(i.text)}">Edit</button></li>`).join('')}</ul><button class="btn alt full" data-a="sheet" data-v="item" data-arg="${cur}/">${ic('plus')} Add ${isQ(cur) ? 'a question' : 'something'}</button></section></main>`;
 }
 
 const inDay = (e, i) => dkey(e.t) === dkey(Date.now() - i * DAY);
@@ -319,14 +322,13 @@ function signs(){
  const a = after(), ul = x => `<ul class="steps">${x.map(i => `<li>${i}</li>`).join('')}</ul>`;
  return hero('Warning signs', 'If something feels wrong, call. You never need to be sure.', 1) + `<main>
  <section class="card wide" style="background:var(--deep);color:var(--ondeep)"><h2>Call 911 now</h2>${ul(['Chest pain, or trouble breathing','A seizure','Fainting, or bleeding that won’t slow down','Thoughts of hurting yourself or Isabella, when you might act on them', ...(a ? ['Isabella is struggling to breathe, looks blue, or won’t wake up'] : [])])}<a class="btn full" style="background:var(--card);color:var(--ink)" href="tel:911">${ic('phone')} Call 911</a><p>Say: “${mom() ? (a ? 'I just had a baby.' : 'I’m pregnant.') : (a ? 'She just had a baby.' : 'She’s pregnant.')}” It changes how they help ${mom() ? 'you' : 'her'}.</p></section>
- <section class="card"><h2>Mom: get care right away</h2>${ul([...(a ? ['Soaking a pad in an hour, or clots bigger than an egg','Discharge that smells bad','An incision or tear that’s red, open, oozing or more painful'] : ['Isabella has stopped moving or is moving less than usual','Bleeding like a period, or fluid leaking']),'A headache that won’t go away or keeps getting worse','Blurry vision, flashes of light or blind spots','A temperature of 100.4°F (38°C) or higher','Very swollen hands or face','Swelling, redness or pain in one leg or arm','Dizziness that keeps coming back','A racing or pounding heart','Severe belly pain that doesn’t stop','Can’t keep fluids down, or nothing to drink for 8 hours','Tiredness so strong that sleep doesn’t help'])}<p class="mute">These can happen up to a year after birth.</p>${a ? call('Provider', S().docPhone, 'Add the provider’s number') : call('Labor and delivery', S().ldPhone, 'Add the labor and delivery number')}</section>
+ <section class="card"><h2>Mom: get care right away</h2>${ul([...(a ? ['Soaking a pad in an hour, or clots bigger than an egg','Discharge that smells bad','An incision or tear that’s red, open, oozing or more painful'] : ['Isabella has stopped moving or is moving less than usual','Bleeding like a period, or fluid leaking']),'A headache that won’t go away or keeps getting worse','Blurry vision, flashes of light or blind spots','A temperature of 100.4°F (38°C) or higher','Very swollen hands or face','Swelling, redness or pain in one leg or arm','Dizziness that keeps coming back','A racing or pounding heart','Severe belly pain that doesn’t stop','Can’t keep fluids down, or nothing to drink for 8 hours','Tiredness so strong that sleep doesn’t help'])}<p class="mute">These can happen up to a year after birth.</p>${a ? call('Provider', S().docPhone, 'Add the provider’s number') : call('Labor and delivery', S().ldPhone)}</section>
  ${a ? `<section class="card"><h2>Isabella: call the pediatrician now</h2>${ul(['A temperature of 100.4°F (38°C) or higher, taken rectally. Under 3 months, this always needs a call right away','Hard to wake, or too sleepy to feed','Refusing several feeds in a row','Far fewer wet diapers than usual','Yellow skin or eyes','Forceful vomiting after more than one feed','Crying that nothing settles'])}<p class="mute">Don’t give fever medicine before talking to the doctor.</p>${call('Pediatrician', S().pedPhone, 'Add the pediatrician’s number')}</section>` : ''}
- <section class="card rose wide"><h2>Your heart matters too</h2><p>Feeling hopeless, constantly scared, or having frightening thoughts is a medical symptom and it’s treatable. Tell someone today.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">National Maternal Mental Health Hotline, day or night, free and confidential.</p><a class="btn alt full" href="tel:988">${ic('phone')} In a crisis, call or text 988</a></section>
  <p class="mute wide">Based on the <a href="https://www.cdc.gov/hearher/maternal-warning-signs/">CDC’s urgent maternal warning signs</a> and <a href="https://www.healthychildren.org/English/health-issues/conditions/fever/Pages/when-to-call-the-pediatrician.aspx">American Academy of Pediatrics fever advice</a>. It can’t list everything, and your own provider’s advice comes first. This app doesn’t call for help.</p></main>`;
 }
 
 function gate(){
- if (state === 'loading' || (state === 'open' && !get('settings/main') && !ok.has('settings/main') && !(late && role()))) return hero('Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes') + `<main><button class="btn alt wide" data-a="tourmenu">Practice while you wait</button></main>`;
+ if (state === 'loading' || (state === 'open' && !instant && !get('settings/main') && !ok.has('settings/main') && !(late && role()))) return `<div${signing ? '' : ' class="boot"'}>${hero('Isabella', late ? 'Your notes can’t be reached yet. Check the connection. It will keep trying.' : 'Opening your notes')}</div>`;
  if (state === 'login') return hero('Isabella', 'A soft little place for the three of us.') + `<main><form class="card wide" data-f="login"><h2>Sign in</h2><div><label class="f" for="f-email">Email</label><input type="email" id="f-email" name="email" autocomplete="username" autocapitalize="none" required></div><div><label class="f" for="f-pw">Password</label><input type="password" id="f-pw" name="pw" autocomplete="current-password" required></div><div class="err" role="alert"></div><button class="btn full" type="submit">Sign in</button><p class="mute">You only do this once on each phone.</p></form><button class="btn alt wide" data-a="tourmenu">Try practice mode first</button></main>`;
  if (state === 'notmember') return hero('Isabella', 'Almost there.') + `<main><section class="card wide"><h2>This account isn’t connected yet</h2><p>The sign-in worked, but this account hasn’t been added to the family.</p><button class="btn alt full" data-a="reload">Check again</button><button class="btn txt" data-a="signout">Sign out</button></section></main>`;
  if (state === 'offline') return hero('Isabella', 'No connection right now.') + `<main><section class="card wide"><h2>Can’t reach your notes</h2><p>Connect to the internet and try again. For anything urgent, call. Don’t wait for the app.</p><button class="btn full" data-a="reload">Try again</button><a class="btn alt full" href="tel:911">${ic('phone')} Call 911</a></section></main>`;
@@ -453,8 +455,8 @@ const SH = {
  cal: () => { const c = cal(); return c.on ? `<div class="in">${head('Apple Calendar')}<p>${c.bad ? 'This calendar can’t be read anymore. Its link may have changed.' : `Showing <b>${esc(c.name || 'your calendar')}</b>, checked <span data-ago="${c.at}"></span>.`}</p><p class="mute">It checks by itself while the app is open. Apple can take a while to pass changes along.</p><button class="btn full" type="button" data-a="calcheck">Check now</button><button class="btn txt" type="button" data-a="caloff">Disconnect this calendar</button></div>` : `<form data-f="cal">${head('Apple Calendar')}<p>Your appointments can show up here for both of you.</p><ol class="steps"><li>In Apple Calendar, tap Calendars, then Add Calendar. Make one just for appointments and move them into it.</li><li>Tap the ⓘ next to it and turn on Public Calendar.</li><li>Tap Share Link, then Copy.</li><li>Paste it here.</li></ol>${field('url', 'Calendar link', '', 'text', 'placeholder="webcal://…" required maxlength="500" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"')}<p class="mute">Anyone who has the link can see everything in that calendar, so keep only appointments in it. The app stores the link privately and never shows it again.</p>${foot('Connect')}</form>`; },
  note: () => `<form data-f="note">${head(`A note for ${mama()}`)}${hint()}${field('text', 'A line or two is perfect', '', 'area', 'maxlength="280" required')}${foot('Send it')}</form>`,
  slp: a => { const now = a === 'now', e = now ? {t:asleep()} : a ? get(a) || {} : {}, n = Date.now(), at = (k, label, v) => `<div><label class="f" for="f-${k}">${label}</label><input type="datetime-local" id="f-${k}" name="${k}" value="${v ? localDT(v) : ''}"></div>`; return `<form data-f="slp">${head(now ? 'Fix the time' : !a ? 'Add a sleep' : e.end - e.t > 6 * HR ? 'Is this right?' : 'Edit sleep')}${hint()}${at('st', 'Fell asleep', e.t || n - HR)}${at('en', now ? 'Woke up. Leave this empty if she’s still asleep' : 'Woke up', now ? 0 : e.end || n)}${foot('Save', now ? '' : a)}</form>`; },
- item: a => { const [l, id] = a.split('/'), i = id && items(l).find(x => x.id === id); return `<form data-f="item">${head(i ? 'Edit' : l === 'ask' ? 'Add a question' : `Add to ${LISTN[l].toLowerCase()}`)}${field('text', l === 'ask' ? 'Your question' : 'What is it?', i?.text, 'text', 'maxlength="140" required autocomplete="off"')}<div class="err" role="alert"></div><button class="btn full" type="submit">Save</button>${i ? `<button class="btn txt" type="button" data-a="itemgone" data-v="${esc(a)}">Remove from the list</button>` : ''}</form>`; },
- span: a => { const e = get(a) || {}; return `<div class="in">${head(e.k === 'con' ? 'Contraction' : 'Kick count')}<p>${esc(desc(e))}, started ${esc(stamp(e.t))}</p><button class="btn alt full" data-a="del" data-v="${esc(a)}">Delete this</button></div>`; },
+ item: a => { const [l, id] = a.split('/'), i = id && items(l).find(x => x.id === id); return `<form data-f="item">${head(i ? 'Edit' : isQ(l) ? 'Add a question' : `Add to ${LISTN[l].toLowerCase()}`)}${field('text', isQ(l) ? 'Your question' : 'What is it?', i?.text, 'text', 'maxlength="140" required autocomplete="off"')}<div class="err" role="alert"></div><button class="btn full" type="submit">Save</button>${i ? `<button class="btn txt" type="button" data-a="itemgone" data-v="${esc(a)}">Remove from the list</button>` : ''}</form>`; },
+ span: a => { const e = get(a) || {}; return `<div class="in">${head('Contraction')}<p>${esc(desc(e))}, started ${esc(stamp(e.t))}</p><button class="btn alt full" data-a="del" data-v="${esc(a)}">Delete this</button></div>`; },
  born: () => { const s = S(); return `<form data-f="born">${head(s.phase === 'after' ? 'Birth details' : 'Isabella’s here!')}<p>${s.phase === 'after' ? 'Change anything that isn’t right.' : 'Congratulations, all of you. Fill in what you know. You can change it later.'}</p><div><label class="f" for="f-bt">Born on</label><input type="datetime-local" id="f-bt" name="bt" value="${localDT(s.birthT || Date.now())}"></div>${chips('type', 'Type of birth, for the right recovery notes', [['vaginal','Vaginal'],['csection','C-section']], s.birthType)}${foot(s.phase === 'after' ? 'Save' : 'Welcome, Isabella')}</form>`; },
  notes: () => `<form data-f="notes">${head(`What ${your()} provider said`)}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
  entry: a => { const e = a ? get(a) : {}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}${field('text', 'One line is plenty', e.text, 'area', 'maxlength="3000"')}<div><label class="f" for="f-ph">${e.ph ? 'Replace the photo' : 'Photo, if you like'}</label><input type="file" id="f-ph" name="ph" accept="image/*"></div><label class="sw"><input type="checkbox" name="share" value="1"${e.sh ? ' checked' : ''}> Share with ${esc(role() === 'mama' ? mate() : mama())}</label>${foot('Save', a)}</form>`; },
@@ -464,7 +466,7 @@ const SH = {
  ${field('mama', 'What should the app call Mom?', s.mama, 'text', 'placeholder="Mom" maxlength="30" autocomplete="off"')}${field('mate', 'And Dad?', s.mate, 'text', 'placeholder="Dad" maxlength="30" autocomplete="off"')}
  ${field('ldPhone', 'Labor and delivery phone', s.ldPhone, 'tel', 'maxlength="30"')}${field('docPhone', mom() ? 'Your provider’s phone' : 'Her provider’s phone', s.docPhone, 'tel', 'maxlength="30"')}${field('pedPhone', 'Pediatrician’s phone', s.pedPhone, 'tel', 'maxlength="30"')}
  ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
- ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}<label class="sw"><input type="checkbox" name="kicks" value="1"${s.noKicks ? '' : ' checked'}> Show the kick counter</label>${foot('Save')}
+ ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}${foot('Save')}
  <h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
  <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Show the visits from your Apple Calendar.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
  <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p><button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
@@ -509,7 +511,7 @@ dlg.addEventListener('close', () => { if (!dlg.open) cur = null; });
 /* ---------- saving forms: return text to show an error ---------- */
 const keep = (a, t) => a || `log/${ym(t)}/e/${newId()}`;
 const F = {
- async login(v){ const e = await cloud.login(v.email.trim(), v.pw); if (e) return e; state = 'loading'; render(); connect(); },
+ async login(v){ const e = await cloud.login(v.email.trim(), v.pw); if (e) return e; signing = true; state = 'loading'; connect(); render(); },
  async pw(v){ if (v.p1.length < 10) return 'Use at least 10 characters.'; if (v.p1 !== v.p2) return 'Those two don’t match.'; const e = await cloud.password(v.p1); if (e) return e; toast('Password changed'); },
  async feed(v, a){ if (!v.how) return 'Pick how she fed.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; const nurse = ['left','right','both'].includes(v.how); await save(keep(a, t), {...(old || {by:role()}), k:'feed', t, how:v.how, min:nurse ? num(v.min) : null, amt:nurse ? null : num(v.amt), unit:old?.unit || S().unit || 'oz'}, 'feed'); },
  async dia(v, a){ if (!v.how) return 'Pick wet, dirty or both.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; await save(keep(a, t), {...(old || {by:role()}), k:'dia', t, how:v.how}, 'dia'); },
@@ -550,7 +552,7 @@ const F = {
  async item(v, a){ const [l, id] = a.split('/'), text = v.text.trim(); if (!text) return 'Write something first.'; await (id ? patch(`items/${id}`, {text}) : put(`items/${newId()}`, {own:1, l, text, done:false, t:Date.now()})); },
  async born(v){ const t = new Date(v.bt).getTime(); if (!t || t > Date.now() + MIN) return FUT; const first = !after(); if (await patch('settings/main', {phase:'after', birthT:t, birthType:v.type || null})) { if (first) { if (get('live/now')?.c) put('live/now', {c:null}); tab = 'today'; scrollTo(0, 0); toast('Welcome to the world, Isabella'); petals(); } render(); } },
  async notes(v){ if (await patch('settings/main', {notes:v.notes.trim()})) toast('Saved'); },
- async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit, noKicks:!v.kicks})) toast('Saved'); },
+ async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
  async entry(v, a){
   const old = a && get(a), id = a ? a.split('/').pop() : newId(), file = v.ph?.size ? v.ph : null; let img = null;
   if (file) { img = await shrink(file); if (!img) return 'That photo couldn’t be read. Try another one.'; }
@@ -596,8 +598,6 @@ async function sendLove(what, text){
 }
 
 /* ---------- taps ---------- */
-const setK = k => { if (demo) demo.kicks = k; else { kicks = k; LS.set('mi-kicks', k ? JSON.stringify(k) : null); } render(); };
-const getK = () => demo ? demo.kicks : kicks;
 const A = {
  tab(v){ const again = tab === v && !dlg.open; tab = v; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); emit('tab-' + v); },
  warn(){ if (tab !== 'signs') return A.signs(); const f = from; A.tab(f?.tab || 'today'); scrollTo(0, f?.y || 0); },
@@ -613,7 +613,7 @@ const A = {
  },
  async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); emit('needgo'); if (!demo) cloud.notify(p); } },
  async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); emit('needdone'); } },
- asks(){ seg = 'ask'; A.tab('lists'); },
+ asks(){ seg = after() ? 'ask' : 'plan'; A.tab('lists'); },
  async calcheck(v, j, b){ b.disabled = true; b.textContent = 'Checking…'; const was = cal().at, r = await cloud.calendar({action:'refresh'}); for (let i = 0; i < 15 && cal().at === was; i++) await new Promise(y => setTimeout(y, 100)); if (cur?.name === 'cal') open('cal'); toast(r?.ok ? 'Up to date' : calErr(r)); },
  async caloff(v, j, b){ b.disabled = true; const r = await cloud.calendar({action:'disconnect'}); b.disabled = false; if (r?.ok) { close(); toast('Calendar disconnected'); } else toast(calErr(r)); },
  sendlove(v){ close(); return v === 'text' ? open('note') : sendLove(v); },
@@ -635,8 +635,6 @@ const A = {
   const end = Date.now(); if (await addLog({k:'con', t:c, end}, 'c' + c)) { await put('live/now', {c:null}); emit('conend'); }
  },
  async conx(){ await put('live/now', {c:null}); },
- kick0(){ setK({t:Date.now(), n:0}); }, kick(){ const k = getK(); if (k) { popNext('[data-a=kick]'); setK({...k, n:k.n + 1}); } }, kickx(){ setK(null); },
- async kicksave(){ const k = getK(); if (k && await addLog({k:'kick', t:k.t, end:Date.now(), n:k.n})) { setK(null); toast('Saved'); } },
  async tick(id, l){ const i = items(l).find(x => x.id === id); if (i && !i.done) popNext(`[data-a=tick][data-v="${CSS.escape(id)}"] i`); if (i) await patch(`items/${id}`, {done:!i.done}); emit('tick'); },
  async itemgone(a){ const id = a.split('/')[1]; close(); if (await patch(`items/${id}`, {gone:true})) toast('Removed', 'Undo', () => patch(`items/${id}`, {gone:false})); },
  async medgone(p){ close(); if (await patch(p, {gone:true})) toast('Removed', 'Undo', () => patch(p, {gone:false})); },
@@ -676,7 +674,7 @@ document.addEventListener('submit', async e => {
 
 /* ---------- practice mode ---------- */
 function seed(phase, r){
- DM.clear(); demo = {role:r, kicks:null}; const n = Date.now(), a = phase === 'after';
+ DM.clear(); demo = {role:r}; const n = Date.now(), a = phase === 'after';
  DM.set('settings/main', {phase, unit:'oz', birthT:a ? n - 5 * DAY : null, birthType:a ? 'vaginal' : null});
  const L = (id, e) => DM.set(`log/${ym(e.t)}/e/${id}`, {by:'mama', ...e});
  if (a) {
@@ -703,7 +701,7 @@ const TOURS = {
   {tab:'timer', at:'#t-con', x:'When you feel a contraction start, tap the big circle. Try it now.', on:'constart'},
   {tab:'timer', at:'#t-con', x:'Breathe. When it ends, tap it again.', on:'conend'},
   {tab:'timer', at:'.stats', x:'It works out how long they last and how far apart they are. No math for you.'},
-  {tab:'timer', at:'#when', x:'Your own provider’s instructions and phone number go here. It’s worth adding them soon.'}]},
+  {tab:'timer', at:'#when', x:'Your own provider’s instructions go here. You can add their phone numbers in Settings.'}]},
  home:{role:'mama', phase:'after', name:'After Isabella arrives', sub:'Checking in, feeds and medicine', end:'If you skip a day, or a week, nothing happens. It’s here to help you, not to grade you.', s:[
   {tab:'today', at:'#t-ci', x:'This part is about you. Tap Check in, pick a face, and save. Skip whatever you like.', on:'in'},
   {tab:'today', at:'#t-feed', x:'Now a feed. Tap Feed, choose a side, and save.', on:'feed'},
@@ -736,6 +734,6 @@ function spot(){
 }
 
 /* ---------- start ---------- */
-render(); connect();
+connect(); render();
 { const up = LS.get('mi-upd'); if (up) { LS.set('mi-upd', null); toast(isNewer(up, VERSION) ? 'The update isn’t ready yet. Try again in a minute.' : `Updated to version ${VERSION}`); } }
 }
