@@ -121,7 +121,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.2.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.3.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -599,17 +599,17 @@ const keep = (a, t) => a || `log/${ym(t)}/e/${newId()}`;
 const F = {
  async login(v){ const e = await cloud.login(v.email.trim(), v.pw); if (e) return e; signing = true; state = 'loading'; connect(); render(); },
  async pw(v){ if (v.p1.length < 10) return 'Use at least 10 characters.'; if (v.p1 !== v.p2) return 'Those two don’t match.'; const e = await cloud.password(v.p1); if (e) return e; toast('Password changed'); },
- async feed(v, a){ if (!v.how) return 'Pick how she fed.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; const nurse = ['left','right','both'].includes(v.how); await save(keep(a, t), {...(old || {by:role()}), k:'feed', t, how:v.how, min:nurse ? num(v.min) : null, amt:nurse ? null : num(v.amt), unit:old?.unit || S().unit || 'oz'}, 'feed'); },
- async dia(v, a){ if (!v.how) return 'Pick wet, dirty or both.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; await save(keep(a, t), {...(old || {by:role()}), k:'dia', t, how:v.how}, 'dia'); },
+ async feed(v, a){ if (!v.how) return 'Pick how she fed.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; const nurse = ['left','right','both'].includes(v.how); await save(keep(a, t), {...(old || {by:role()}), k:'feed', t, how:v.how, min:nurse ? num(v.min) : null, amt:nurse ? null : num(v.amt), unit:old?.unit || S().unit || 'oz'}); },
+ async dia(v, a){ if (!v.how) return 'Pick wet, dirty or both.'; const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT; await save(keep(a, t), {...(old || {by:role()}), k:'dia', t, how:v.how}); },
  async med(v, a){
   const old = a && get(a), t = getT(v, old?.t); if (!t) return FUT;
-  if (old) return void await save(a, {...old, t}, 'med');
+  if (old) return void await save(a, {...old, t});
   let id = v.mid, m;
   if (!id) return 'Pick a medicine.';
   if (id === 'new') { if (!v.name.trim()) return 'Add the medicine’s name.'; id = newId(); m = {name:v.name.trim(), dose:v.dose.trim(), every:num(v.every)}; if (!await put(`meds/${id}`, m)) return 'That didn’t save. Try again.'; } else m = get(`meds/${id}`);
   const e = {k:'med', t, by:role(), mid:id, name:m.name, dose:m.dose || ''}, last = log('med').find(x => x.mid === id && x.t <= t);
   if (m.every && last && t - last.t < m.every * HR) { setTimeout(() => open('early', JSON.stringify({e, last:last.t, every:m.every})), 0); return; }
-  await save(keep('', t), e, 'med');
+  await save(keep('', t), e);
  },
  async medset(v, a){ await patch(a, {name:v.name.trim(), dose:v.dose.trim(), every:num(v.every)}); toast('Saved'); },
  async checkin(v, a){
@@ -617,7 +617,7 @@ const F = {
   const b = {...(old || {by:role()}), k:'in', t, pain:num(v.pain), bleed:num(v.bleed), sleep:num(v.sleep), ate:num(v.ate), water:num(v.water)};
   if (![b.pain, b.bleed, b.sleep, b.ate, b.water, num(v.mood)].some(has) && !v.note?.trim()) return 'Pick at least one thing, or close this.';
   if (mine) { b.mood = v.share ? num(v.mood) : null; if (has(v.mood) || v.note.trim()) { if (!await put(`${me()}/moods/${id}`, {t, mood:num(v.mood), note:v.note.trim()})) return 'That didn’t save. Try again.'; } else if (a) await del(`${me()}/moods/${id}`); }
-  await save(p, b, 'in');
+  await save(p, b);
   const c = b.bleed === 4 ? 'bleed' : b.pain === 4 ? 'pain' : num(v.mood) === 0 && mine ? 'mood' : '';
   if (c && !tour) setTimeout(() => open('care', c), 0);
  },
@@ -631,7 +631,7 @@ const F = {
   if (e && e <= s) return 'The wake-up time needs to be after she fell asleep.';
   if ((e || n) - s > DAY) return 'That’s more than a whole day. Check the dates.';
   if (!e) { if (await put('live/sleep', {s})) toast('Saved'); return; }
-  await save(old ? a : `log/${ym(s)}/e/${newId()}`, {...(old || {by:role()}), k:'slp', t:s, end:e}, 'slpend');
+  await save(old ? a : `log/${ym(s)}/e/${newId()}`, {...(old || {by:role()}), k:'slp', t:s, end:e});
   if (now && !failed) await put('live/sleep', {s:null});
  },
  async needother(v){ await ask('other', v.text.trim()); },
@@ -643,14 +643,14 @@ const F = {
   const p = pick, old = a && get(a), text = v.text.trim(), id = a ? a.split('/').pop() : newId(); await p.job; if (pick !== p) return;
   const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain), ...(a && {ed:1})};
   if (!text && !p.list.length) return $('#sheet .err').textContent || 'Choose a photo or video first.';
-  if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return emit('entry'); }
-  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!a) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return emit('entry'); }
+  if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return; }
+  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!a) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return; }
   if (up) return 'Your last moment is still being shared. Wait for it to finish, then try again.';
   if (used() + add.reduce((n, x) => n + (x.v ? x.file.size : 1.2e6), 0) > ROOM) return 'There isn’t room for that. Delete a few older videos first.';
-  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!a, pct:0, err:''}; share(); emit('entry');
+  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!a, pct:0, err:''}; share();
  }
 };
-async function save(p, d, ev){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); emit(ev); } }
+async function save(p, d){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); } }
 async function remove(p){
  const old = get(p); if (!old) return; const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
  if (old.k === 'in' && get(mp)) extra.push([mp, get(mp)]);
@@ -662,7 +662,7 @@ async function remove(p){
 }
 async function ask(what, text){
  const t = Date.now(), id = newId(); if (!await addLog({k:'need', t, what, text:text || '', s:0, by:'mama'}, id)) return;
- emit('need'); if (demo) return toast(`Asked ${mate()}`);
+ if (demo) return toast(`Asked ${mate()}`);
  toast('Asking…'); const r = await cloud.notify(`log/${ym(t)}/e/${id}`);
  toast(r?.waiting ? 'No connection, so it hasn’t been sent. Call out or phone.' : r?.sent ? `Sent to ${mate()}’s phone` : `It’s on ${mate()}’s screen, but the phone alert didn’t go out.`);
 }
@@ -672,13 +672,13 @@ async function sendLove(what, text){
  if (quick && (busyNeeds.has('love') || (l?.what === what && Date.now() - l.t < MIN))) return toast('Already sent. It’s on her screen.');
  const id = newId(); busyNeeds.add('love'); popNext(`#love [data-v=${what}]`);
  try { if (!await put(`notes/${id}`, {k:'note', by:'partner', t:Date.now(), what, text:text || '', s:0})) return; } finally { busyNeeds.delete('love'); }
- emit('note'); if (demo) return toast(`Sent to ${mama()}`);
+ if (demo) return toast(`Sent to ${mama()}`);
  toast('Sending…'); cloud.notify(`notes/${id}`).then(r => toast(r?.waiting ? 'No connection. It’ll go out once you’re back online.' : r?.sent ? `Sent to ${mama()}’s phone` : `It’s waiting in ${mama()}’s app`));
 }
 
 /* ---------- taps ---------- */
 const A = {
- tab(v){ const again = tab === v && !dlg.open; tab = v; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); emit('tab-' + v); },
+ tab(v){ const again = tab === v && !dlg.open; tab = v; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); },
  warn(){ if (tab !== 'signs') return A.signs(); const f = from; A.tab(f?.tab || 'today'); scrollTo(0, f?.y || 0); },
  signs(){ if (tab !== 'signs') from = {tab, y:scrollY}; A.tab('signs'); }, sheet(v, a){ open(v, a); }, close,
  seg(v){
@@ -690,19 +690,19 @@ const A = {
   if (busyNeeds.has(v)) return; busyNeeds.add(v);
   try { const e = log('need').find(o => o.by === 'mama' && o.what === v && o.s < 2 && Date.now() - o.t < DAY); if (e) toast(`Already asked. Tap “Got it” when you have it.`); else { popNext(`#needs [data-v=${v}]`); await ask(v); } } finally { busyNeeds.delete(v); }
  },
- async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); emit('needgo'); if (!demo) cloud.notify(p); } },
- async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); emit('needdone'); } },
+ async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); if (!demo) cloud.notify(p); } },
+ async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); } },
  asks(){ seg = after() ? 'ask' : 'plan'; A.tab('lists'); },
  async calcheck(v, j, b){ b.disabled = true; b.textContent = 'Checking…'; const was = cal().at, r = await cloud.calendar({action:'refresh'}); for (let i = 0; i < 15 && cal().at === was; i++) await new Promise(y => setTimeout(y, 100)); if (cur?.name === 'cal') open('cal'); toast(r?.ok ? 'Up to date' : calErr(r)); },
  async caloff(v, j, b){ b.disabled = true; const r = await cloud.calendar({action:'disconnect'}); b.disabled = false; if (r?.ok) { close(); toast('Calendar disconnected'); } else toast(calErr(r)); },
  sendlove(v){ close(); return v === 'text' ? open('note') : sendLove(v); },
- async love(p){ const e = get(p); if (!e || e.s) return; popNext(`#fromdad .loved[data-v="${CSS.escape(p)}"]`); if (await put(p, {...e, s:1})) { petals(8); toast(`${mate()} can see you loved it`); emit('love'); if (!demo) cloud.notify(p); } },
+ async love(p){ const e = get(p); if (!e || e.s) return; popNext(`#fromdad .loved[data-v="${CSS.escape(p)}"]`); if (await put(p, {...e, s:1})) { petals(8); toast(`${mate()} can see you loved it`); if (!demo) cloud.notify(p); } },
  async slp(){
   const s = asleep(), n = Date.now();
-  if (!s) { popNext('#slp'); if (await put('live/sleep', {s:n})) { toast('Sleep tight, Isabella', 'Undo', () => put('live/sleep', {s:null})); emit('slp'); } return; }
+  if (!s) { popNext('#slp'); if (await put('live/sleep', {s:n})) { toast('Sleep tight, Isabella', 'Undo', () => put('live/sleep', {s:null})); } return; }
   if (n - s < 2000) return; // a double tap, not a nap
   const p = `log/${ym(s)}/e/s${s}`; popNext('#slp'); if (!await put(p, {k:'slp', t:s, end:n, by:role()})) return;
-  await put('live/sleep', {s:null}); emit('slpend');
+  await put('live/sleep', {s:null});
   if (n - s > 6 * HR && !demo) return open('slp', p); // maybe nobody tapped when she woke
   toast(`She slept ${len(n - s)}`, 'Undo', async () => { await del(p); await put('live/sleep', {s}); });
  },
@@ -712,15 +712,15 @@ const A = {
  morenotes(){ keptShown += 10; render(); },
  async con(){
   const c = get('live/now')?.c;
-  popNext('#t-con'); if (!c) { if (await put('live/now', {c:Date.now()})) emit('constart'); return; }
+  popNext('#t-con'); if (!c) { await put('live/now', {c:Date.now()}); return; }
   if (Date.now() - c < 2000) return; // a double tap, not a contraction
-  const end = Date.now(); if (await addLog({k:'con', t:c, end}, 'c' + c)) { await put('live/now', {c:null}); emit('conend'); }
+  const end = Date.now(); if (await addLog({k:'con', t:c, end}, 'c' + c)) { await put('live/now', {c:null}); }
  },
  async conx(){ await put('live/now', {c:null}); },
- async tick(id, l){ const i = items(l).find(x => x.id === id); if (i && !i.done) popNext(`[data-a=tick][data-v="${CSS.escape(id)}"] i`); if (i) await patch(`items/${id}`, {done:!i.done}); emit('tick'); },
+ async tick(id, l){ const i = items(l).find(x => x.id === id); if (i && !i.done) popNext(`[data-a=tick][data-v="${CSS.escape(id)}"] i`); if (i) await patch(`items/${id}`, {done:!i.done}); },
  async itemgone(a){ const id = a.split('/')[1]; close(); if (await patch(`items/${id}`, {gone:true})) toast('Removed', 'Undo', () => patch(`items/${id}`, {gone:false})); },
  async medgone(p){ close(); if (await patch(p, {gone:true})) toast('Removed', 'Undo', () => patch(p, {gone:false})); },
- async medforce(j){ const {e} = JSON.parse(j); close(); await save(`log/${ym(e.t)}/e/${newId()}`, e, 'med'); },
+ async medforce(j){ const {e} = JSON.parse(j); close(); await save(`log/${ym(e.t)}/e/${newId()}`, e); },
  async del(p){ close(); await remove(p); },
  async unborn(){ close(); if (await patch('settings/main', {phase:'before'})) { tab = 'today'; render(); } },
  async role(v){ const first = !role(); LS.set('mi-role', v); close(); tab = 'today'; render(); scrollTo(0, 0); if (first) open('hello'); await patch(me(), {role:v}); },
@@ -771,44 +771,46 @@ function seed(phase, r){
  if (r === 'mama') DM.set('notes/p1', {k:'note', by:'partner', t:n - 12 * MIN, what:'text', text:'This is a practice note. Dad’s real ones will land right here.', s:0});
  if (r === 'partner') { L('n1', {k:'need', t:n - 4 * MIN, what:'water', s:0}); L('n2', {k:'need', t:n - 2 * MIN, what:'nap', s:0}); }
 }
+const demoCon = c => DM.set('live/now', {c}); // the timer tour shows a contraction running, then finished
+const demoNeed = s => { const p = [...DM.keys()].find(k => k.endsWith('/e/n1')); DM.set(p, {...DM.get(p), s}); };
 const TOURS = {
  basics:{role:'mama', phase:'before', name:'The basics', sub:'About a minute', end:'You know the important part now. The rest can wait until you need it.', s:[
-  {tab:'today', x:'Hi! This is a pretend copy, so you can’t break anything. We’ll look at one thing at a time.'},
-  {tab:'today', at:'#fromdad', x:'When Dad sends you a hug or a note, it’s right here. Tap Love it to send some back.', on:'love'},
-  {tab:'today', at:'#needs', x:'Need something? Tap Water. It goes straight to Dad’s phone.', on:'need'},
-  {tab:'today', at:'#t-warn', x:'This button is on your Today page. If something feels wrong, tap it to see when to call. Try it.', on:'tab-signs'},
-  {tab:'signs', x:'Calls are one tap from here. You never need to be sure before you call.'},
+  {tab:'today', x:'Hi! I’ll show you around, one thing at a time. You don’t have to do anything but tap Next.'},
+  {tab:'today', at:'#fromdad', x:'When Dad sends you a hug or a note, it shows up here. “Love it” sends some back.'},
+  {tab:'today', at:'#needs', x:'When you need something, one tap here asks Dad. It goes straight to his phone.'},
+  {tab:'today', at:'#t-warn', x:'If something ever feels wrong, this button shows you when to call. It’s on your Today page.'},
+  {tab:'signs', x:'This is the page it opens. Calls are one tap from here, and you never need to be sure before you call.'},
   {tab:'today', at:'nav', x:'These four buttons take you around. Today always brings you home.'}]},
  labor:{role:'mama', phase:'before', name:'When labor starts', sub:'The timer, in 4 small steps', end:'Start, stop, and it does the counting. Dad can run it for you too.', s:[
-  {tab:'timer', at:'#t-con', x:'When you feel a contraction start, tap the big circle. Try it now.', on:'constart'},
-  {tab:'timer', at:'#t-con', x:'Breathe. When it ends, tap it again.', on:'conend'},
-  {tab:'timer', at:'.stats', x:'It works out how long they last and how far apart they are. No math for you.'},
+  {tab:'timer', at:'#t-con', x:'When you feel a contraction start, you’ll tap this big circle.', show:() => demoCon(null)},
+  {tab:'timer', at:'#t-con', x:'It counts while you breathe, like this. When it ends, you’ll tap it again.', show:() => demoCon(Date.now() - 24000)},
+  {tab:'timer', at:'.stats', x:'It works out how long they last and how far apart they are. No math for you.', show:() => demoCon(null)},
   {tab:'timer', at:'#when', x:'Your own provider’s instructions go here. You can add their phone numbers in Settings.'}]},
  home:{role:'mama', phase:'after', name:'After Isabella arrives', sub:'Checking in, feeds and medicine', end:'If you skip a day, or a week, nothing happens. It’s here to help you, not to grade you.', s:[
-  {tab:'today', at:'#t-ci', x:'This part is about you. Tap Check in, pick a face, and save. Skip whatever you like.', on:'in'},
-  {tab:'today', at:'#t-feed', x:'Now a feed. Tap Feed, choose a side, and save.', on:'feed'},
-  {tab:'today', at:'#slp', x:'When Isabella dozes off, tap Fell asleep. Tap again when she wakes and it adds up the time.', on:'slp'},
-  {tab:'today', at:'#t-med', x:'Medicine works the same way, so nobody has to remember at 3am. Tap it, pick the sample one, and save.', on:'med'},
+  {tab:'today', at:'#t-ci', x:'This part is about you. Check in asks how you’re feeling, and you can skip whatever you like.'},
+  {tab:'today', at:'#t-feed', x:'Feed saves which side or a bottle, and when it was.'},
+  {tab:'today', at:'#slp', x:'When Isabella dozes off, this button starts her nap. Tap it again when she wakes and it adds up the time.'},
+  {tab:'today', at:'#t-med', x:'Medicine keeps track of what you took and when, so nobody has to remember at 3am.'},
   {tab:'recovery', at:'#moodc', x:'Your moods show up here. The app keeps them to you unless you choose to share one.'},
   {tab:'journal', at:'#jr', x:'And this is for the sweet bits. Photos and videos you add show up for Dad too, and his for you.'}]},
  mate:{role:'partner', phase:'after', name:'How to help her', sub:'About a minute', end:'Turn on alerts so your phone buzzes when she asks. Alerts can be late, so for anything urgent she should still call.', s:[
-  {tab:'today', at:'#reqs', x:'When she asks for something, it lands here. Tap “On it” so she knows you saw it.', on:'needgo'},
-  {tab:'today', at:'#reqs', x:'Once she has it, tap Done.', on:'needdone'},
+  {tab:'today', at:'#reqs', x:'When she asks for something, it lands here. “On it” lets her know you saw it.', show:() => demoNeed(0)},
+  {tab:'today', at:'#reqs', x:'Once she has it, “Done” clears it from your list.', show:() => demoNeed(1)},
   {tab:'today', at:'#help', x:'This list comes from her check-in, so you can help without asking.'},
-  {tab:'today', at:'#love', x:'Send her something sweet, any time. Try tapping A hug.', on:'note'},
-  {tab:'today', at:'#t-dia', x:'You can log things for her too. Tap Diaper, choose one, and save.', on:'dia'},
+  {tab:'today', at:'#love', x:'You can send her something sweet from here, any time.'},
+  {tab:'today', at:'#t-dia', x:'You can log things for her too, like a diaper. She’ll see it on her phone.'},
   {tab:'today', at:'#t-warn', x:'Learn this page now, before you need it. You may notice a sign before she does.'}]}
 };
 function startTour(k){ close(); seed(TOURS[k].phase, TOURS[k].role); tour = {k, i:0}; $('#toast').textContent = ''; showStep(); }
-function showStep(){ tab = TOURS[tour.k].s[tour.i].tab; tour.fresh = true; render(); }
+function showStep(){ const s = TOURS[tour.k].s[tour.i]; s.show?.(); tab = s.tab; tour.fresh = true; render(); }
 function step(d){ if (!tour) return; const n = tour.i + d, s = TOURS[tour.k].s; if (n < 0) return; if (n >= s.length) { const k = tour.k; LS.set('mi-t-' + k, '1'); tour = null; render(); return open('tourend', k); } tour.i = n; showStep(); }
-function emit(ev){ if (tour && TOURS[tour.k].s[tour.i].on === ev) { const i = tour.i; setTimeout(() => { if (tour && tour.i === i) step(1); }, 650); } }
 function spot(){
  const c = $('#coach'); document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); document.body.classList.toggle('coach', !!tour);
+ document.querySelectorAll('main,.top,#nav').forEach(e => { e.inert = !!tour; }); // look, don’t tap: only Next moves it on
  if (!tour) { c.innerHTML = ''; return; }
  const T = TOURS[tour.k], s = T.s[tour.i], t = s.at && $(s.at); t?.classList.add('spot');
  if (!tour.fresh) return; tour.fresh = false;
- c.innerHTML = `<p>${s.x}</p><div class="row sp"><span>${tour.i ? '<button class="q" data-a="back">Back</button>' : '<button class="q" data-a="leave">Stop here</button>'}</span><button data-a="next">${tour.i === T.s.length - 1 ? 'Finish' : s.on ? 'Skip this' : 'Next'}</button></div>`;
+ c.innerHTML = `<p>${s.x}</p><div class="row sp"><span class="row">${tour.i ? '<button class="q" data-a="back">Back</button>' : ''}<button class="q" data-a="leave">Stop here</button></span><button data-a="next">${tour.i === T.s.length - 1 ? 'Finish' : 'Next'}</button></div>`;
  if (!t || t.closest('nav,.top')) return scrollTo(0, 0);
  const r = t.getBoundingClientRect(), up = $('.top').offsetHeight + 16, room = c.getBoundingClientRect().top;
  scrollTo(0, Math.max(0, scrollY + r.top - Math.max(up, (up + room - r.height) / 2)));
