@@ -33,7 +33,7 @@ const P = {
  diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', star:'M12 2.4L14.53 8.52L21.13 9.03L16.09 13.33L17.64 19.77L12 16.3L6.36 19.77L7.91 13.33L2.87 9.03L9.47 8.52z',
  alert:'M12 4l9 16H3zM12 10v4M12 17h.01', x:'M6 6l12 12M18 6L6 18', check:'M5 13l4 4L19 7', phone:'M6 3h4l1 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 1v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
  water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14',
- cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
+ cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', play:'M8 5l11 7-11 7z', photo:'M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const face = m => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="${['M8 17c2-3 6-3 8 0','M8.500 16.300c2-1.500 5-1.500 7 0','M8.500 15.500h7','M8.500 14.800c2 1.800 5 1.800 7 0','M8 14c1 4.500 7 4.500 8 0z'][m]}"/></svg>`;
@@ -82,7 +82,7 @@ let calTry = 0;
 function freshCal(){ const n = Date.now(); if (demo || !db || document.hidden || navigator.onLine === false || !cal().on || n - cal().at < 15 * MIN || n - calTry < 5 * MIN) return; calTry = n; cloud.calendar({action:'refresh'}); }
 const CALERR = {link:'That isn’t an Apple calendar link. It should start with webcal:// and have icloud.com in it.', gone:'Apple says that calendar isn’t public. Check that Public Calendar is on, then copy the link again.', big:'That calendar is too big. Try one with only appointments in it.', busy:'Apple’s calendar isn’t answering right now. Try again in a minute.'};
 const calErr = r => CALERR[r?.error] || 'Couldn’t reach the calendar. Check the connection and try again.';
-const errText = e => ({quota_exceeded:'Storage is full. Remove some journal photos.', invalid_argument:'This account can’t save here yet. Try signing out and in again.', resource_exhausted:'Too many taps at once. Try again in a moment.'}[e?.code] || 'That didn’t save. Check the connection and try again.');
+const errText = e => ({quota_exceeded:'This phone’s storage is full.', invalid_argument:'This account can’t save here yet. Try signing out and in again.', resource_exhausted:'Too many taps at once. Try again in a moment.'}[e?.code] || 'That didn’t save. Check the connection and try again.');
 
 function queued(p, fn){
  const run = (queue[p] || Promise.resolve()).catch(() => {}).then(fn);
@@ -109,7 +109,8 @@ function sub(ref, pre, one){
    for (const k of [...R.keys()]) if (k.startsWith(pre + '/') && k.split('/').length === n) R.delete(k);
    for (const d of s.docs) R.set(`${pre}/${d.id}`, d.data());
    if (!demo && ok.has(pre)) for (const c of s.docChanges()) {
-    const e = c.type === 'added' && c.doc.data(); if (!e || e.s !== 0) continue;
+    const e = c.type === 'added' && c.doc.data(); if (e && pre === 'journal' && e.u !== uid && Date.now() - e.t < DAY) toast(`${who(e.by)} added a little moment`);
+    if (!e || e.s !== 0) continue;
     if (e.k === 'need' && e.by === 'mama' && role() === 'partner') toast(`${mama()} asked for: ${needText(e)}`);
     if (e.k === 'note' && role() === 'mama') toast(loveSays(e));
    }
@@ -120,7 +121,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.0.1'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.1.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -128,7 +129,7 @@ const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().
 let instant = false, lateT, signing = false;
 async function connect(){
  if (!cloud) { state = 'offline'; return render(); }
- cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !dlg.open && !document.activeElement?.matches('input,textarea'));
+ cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !up && !dlg.open && !viewer.open && !document.activeElement?.matches('input,textarea'));
  if (instant = cloud.peek()) openUp();
  let r; try { r = await cloud.start(); } catch { r = 'offline'; }
  if (r === 'ok') { if (!instant) openUp(); return; }
@@ -143,7 +144,7 @@ function openUp(){
  sub(db.doc('live/sleep'), 'live/sleep', true);
  sub(db.doc('live/cal'), 'live/cal', true);
  sub(db.doc(me()), me(), true);
- for (const n of ['items', 'meds', 'notes', 'journal', me() + '/moods', me() + '/journal']) sub(db.collection(n), n);
+ for (const n of ['items', 'meds', 'notes', 'journal', me() + '/moods']) sub(db.collection(n), n);
  watchMonth(ym(Date.now())); watchMonth(prevYm(ym(Date.now())));
  render();
 }
@@ -311,10 +312,17 @@ function kept(){
  const l = notes().filter(e => e.what === 'text');
  return l.length ? `<section class="card wide" id="kept"><h2>${role() === 'partner' ? `Your notes to ${esc(mama())}` : `Notes from ${esc(mate())}`}</h2><ul class="list">${l.slice(0, keptShown).map(noteRow).join('')}</ul>${l.length > keptShown ? '<button class="btn alt full" data-a="morenotes">Show older notes</button>' : ''}</section>` : '';
 }
+let momentsShown = 12;
+const files = e => (e.m || []).flatMap(x => [x.f, x.p]).filter(Boolean), other = () => role() === 'mama' ? mate() : mama();
+const mineToo = e => demo ? e.by === role() : e.u === uid;
+function grid(e){
+ const m = e.m || [], n = m.length; if (!n) return '';
+ return `<div class="grid g${Math.min(n, 4)}">${m.slice(0, 4).map((x, i) => `<button class="ph" data-a="view" data-v="${esc(e._p)}" data-arg="${i}" aria-label="Open ${x.v ? 'video' : 'photo'} ${i + 1} of ${n}"${n === 1 ? ` style="aspect-ratio:${Math.min(1.6, Math.max(.8, (+x.w || 1) / (+x.h || 1))).toFixed(3)}"` : ''}><img alt="" data-ph="${esc(x.p || '')}">${i === 3 && n > 4 ? `<b>+${n - 4}</b>` : x.v ? `<i class="go">${ic('play')}</i>` : ''}</button>`).join('')}</div>`;
+}
 function journal(){
- const mine = all(me() + '/journal').map(e => ({...e, own:1})), ids = new Set(mine.map(e => e._p.split('/').pop())), l = [...mine, ...all('journal').filter(e => !ids.has(e._p.split('/').pop()))].sort((a, b) => b.t - a.t);
- return hero('Little moments', '', 1) + `<main><section class="card rose wide" id="jr"><p>A photo or one line, whenever you feel like it. Yours stay private unless you share them.</p><button class="btn full" data-a="sheet" data-v="entry">${ic('plus')} Add a moment</button></section>${kept()}
- ${l.map(e => { const id = e._p.split('/').pop(); return `<article class="card">${e.ph ? `<img class="photo" alt="Journal photo from ${esc(dayName(e.t))}" data-ph="${esc(e.own ? `${me()}/photos/${id}` : `photos/${id}`)}">` : ''}${e.text ? `<p class="entry">${esc(e.text)}</p>` : ''}<div class="row sp"><span class="mute">${esc(dayName(e.t))}${e.own ? '' : ` · ${esc(who(e.by))}`}</span><span class="row">${e.own ? `<span class="tag">${e.sh ? 'Shared' : 'Private'}</span><button class="btn txt" data-a="sheet" data-v="entry" data-arg="${esc(e._p)}">Edit</button>` : ''}</span></div></article>`; }).join('') || '<p class="mute wide" style="text-align:center">Your first moment will go here.</p>'}</main>`;
+ const l = all('journal').filter(e => e.t).sort((a, b) => b.t - a.t);
+ return hero('Little moments', '', 1) + `<main><section class="card rose wide" id="jr"><p>Photos and videos of the little things. You both see everything you add here.</p><button class="btn full" data-a="sheet" data-v="entry">${ic('plus')} Add a moment</button></section>${upCard()}${kept()}
+ ${l.slice(0, momentsShown).map(e => `<article class="card">${grid(e)}${e.text ? `<p class="entry">${esc(e.text)}</p>` : ''}<div class="row sp"><span class="mute">${esc(who(e.by))} · ${esc(dayName(e.t))}</span>${mineToo(e) ? `<button class="btn txt" data-a="sheet" data-v="entry" data-arg="${esc(e._p)}">Edit</button>` : ''}</div></article>`).join('') || '<p class="mute wide" style="text-align:center">Your first moment will go here.</p>'}${l.length > momentsShown ? '<button class="btn alt full wide" data-a="moremoments">Show older moments</button>' : ''}</main>`;
 }
 
 function signs(){
@@ -359,7 +367,8 @@ function render(){
  const g = demo ? '' : gate();
  if (!g && !after() && ['isabella','recovery'].includes(tab)) tab = 'today';
  if (!g && after() && tab === 'timer') tab = 'today';
- const top = g ? '' : `${demo ? `<div class="prac"><span>Practice mode. Nothing here is saved.</span><button data-a="leave">Leave</button></div>` : ''}<header class="top"><button class="warn" id="t-warn" data-a="warn" aria-expanded="${tab === 'signs'}">${ic(tab === 'signs' ? 'x' : 'alert')} Warning signs</button><div>${demo ? (tour ? '' : `<button data-a="flip">${after() ? 'See before birth' : 'See after birth'}</button>`) : `<button class="sq" data-a="sheet" data-v="settings" aria-label="Settings">${ic('gear')}</button>`}</div></header>`;
+ const home = tab === 'today' || tab === 'signs'; // the only places the Warning signs button shows; on its own page it closes it
+ const top = g ? '' : `${demo ? `<div class="prac"><span>Practice mode. Nothing here is saved.</span><button data-a="leave">Leave</button></div>` : ''}<header class="top">${home ? `<button class="warn" id="t-warn" data-a="warn" aria-expanded="${tab === 'signs'}">${ic(tab === 'signs' ? 'x' : 'alert')} Warning signs</button>` : ''}<div>${demo ? (tour ? '' : `<button data-a="flip">${after() ? 'See before birth' : 'See after birth'}</button>`) : `<button class="sq" data-a="sheet" data-v="settings" aria-label="Settings">${ic('gear')}</button>`}</div></header>`;
  const wait = db && !demo ? cloud.pending() : 0;
  const note = !g && wait ? `<div class="prac"><span>Saved on this phone. ${wait} change${wait > 1 ? 's' : ''} will sync when you’re back online.</span></div>` : !g && !demo && late && !ok.has('settings/main') ? '<div class="prac"><span>Can’t reach the latest notes. These may be out of date.</span></div>' : '';
  const html = top + note + (g || VIEWS[tab]());
@@ -377,7 +386,7 @@ function render(){
  }
  const n = !demo && role() === 'partner' ? log('need').filter(e => e.by === 'mama' && e.s === 0 && Date.now() - e.t < DAY).length : 0;
  document.title = (n ? `(${n}) ` : '') + 'Isabella';
- tick(); spot(); newNote(); freshCal();
+ tick(); spot(); newNote(); freshCal(); upBar();
 }
 /* a few hearts the first time she sees something from Dad */
 function newNote(){
@@ -391,28 +400,105 @@ function tick(){
  document.querySelectorAll('[data-ago]').forEach(e => { const t = ago(+e.dataset.ago); if (e.textContent !== t) e.textContent = t; });
 }
 let lastMin = 0;
-setInterval(() => { tick(); window.look?.(); const m = Math.floor(Date.now() / MIN); if (m !== lastMin) { lastMin = m; if (db) watchMonth(ym(Date.now())); render(); } }, 1000);
+setInterval(() => { tick(); window.look?.(); const m = Math.floor(Date.now() / MIN); if (m !== lastMin) { lastMin = m; if (db) watchMonth(ym(Date.now())); render(); loadPhotos(); } }, 1000);
 
-const phc = new Map();
-async function loadPhotos(){
- for (const i of document.querySelectorAll('img[data-ph]')) {
-  const p = i.dataset.ph; let d = demo ? DM.get(p)?.d : phc.get(p); const seen = !!d;
-  if (!d && db && !demo) { try { d = (await db.doc(p).get()).data()?.d; } catch {} }
-  if (typeof d === 'string' && /^data:image\/(jpeg|svg\+xml);/.test(d)) { if (!demo) phc.set(p, d); if (i.isConnected) { i.src = d; if (!seen) move(i, [{opacity:0}, {opacity:1}], 400, 'ease-out'); } }
+const pics = new Map(), pulling = new Map(); // small pictures already opened on this screen
+function pic(p){
+ if (pics.has(p) || demo || !p) return Promise.resolve(pics.get(p));
+ if (!pulling.has(p)) pulling.set(p, cloud.media(p).then(b => { if (b) pics.set(p, URL.createObjectURL(b)); return pics.get(p); }).finally(() => pulling.delete(p)));
+ return pulling.get(p);
+}
+function loadPhotos(){
+ for (const i of document.querySelectorAll('img[data-ph]:not([src])')) {
+  const p = i.dataset.ph, u = pics.get(p); if (u) { i.src = u; continue; }
+  pic(p).then(x => { if (x && i.isConnected && !i.src) { i.src = x; move(i, [{opacity:0}, {opacity:1}], 400, 'ease-out'); } });
  }
 }
-async function shrink(file){
+const draw = (src, w, h, side, q) => { const k = Math.min(1, side / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(b => { const o = b && {blob:b, w:c.width, h:c.height}; c.width = c.height = 0; r(o); }, 'image/jpeg', q)); };
+async function shrink(file, side, q){
  const url = URL.createObjectURL(file);
- try {
-  const im = await new Promise((r, j) => { const x = new Image(); x.onload = () => r(x); x.onerror = j; x.src = url; });
-  for (const [side, q] of [[1000, .72], [850, .62], [700, .55], [520, .5]]) {
-   const k = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement('canvas');
-   c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-   const d = c.toDataURL('image/jpeg', q); if (d.length < 150000) return d;
-  }
- } catch {} finally { URL.revokeObjectURL(url); }
- return null;
+ try { const im = await new Promise((r, j) => { const x = new Image(); x.onload = () => r(x); x.onerror = j; x.src = url; }); return await draw(im, im.naturalWidth, im.naturalHeight, side, q); }
+ catch { return null; } finally { URL.revokeObjectURL(url); }
 }
+/* a still from the start of a video, for the page */
+async function still(file){
+ const url = URL.createObjectURL(file), v = document.createElement('video'), on = n => new Promise((r, j) => { v.addEventListener(n, r, {once:true}); v.addEventListener('error', j, {once:true}); setTimeout(j, 6000); });
+ v.muted = true; v.playsInline = true; v.preload = 'auto';
+ try { const a = on('loadeddata'); v.src = url; v.load(); await a; const b = on('seeked'); v.currentTime = Math.min(.1, (v.duration || 1) / 2); await b; return await draw(v, v.videoWidth, v.videoHeight, 900, .8); }
+ catch { return v.videoWidth ? {w:v.videoWidth, h:v.videoHeight} : null; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
+}
+
+/* ---------- little moments: choosing, sharing and looking ---------- */
+const MOST = 20, VIDMAX = 50e6, ROOM = 9e8; // the free storage is 1 GB in all, so stop a little before it
+let pick = null, up = null;
+const isVid = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name);
+function drawPicks(){
+ const b = $('#picks'); if (!b || !pick) return;
+ b.innerHTML = pick.list.map((x, i) => `<div class="pk${x.busy ? ' busy' : ''}"><img alt=""${x.url ? ` src="${x.url}"` : ` data-ph="${esc(x.p || '')}"`}>${x.v && !x.busy ? `<i class="go">${ic('play')}</i>` : ''}<button type="button" data-a="unpick" data-v="${i}" aria-label="Remove ${x.v ? 'video' : 'photo'} ${i + 1}">${ic('x')}</button></div>`).join('');
+ const l = $('.pickbtn'); l.classList.toggle('hero2', !pick.list.length); l.querySelector('span').textContent = pick.list.length ? 'Add more' : 'Choose photos or videos'; loadPhotos();
+}
+function addFiles(fs){
+ const p = pick, err = $('#sheet .err'); if (!p || !fs.length) return; cur.touched = true; err.textContent = '';
+ const say = t => { if (pick === p) err.textContent = t; }, room = MOST - p.list.length; if (fs.length > room) { say(`A moment can hold up to ${MOST} photos and videos.`); fs = fs.slice(0, Math.max(0, room)); }
+ const xs = fs.map(file => ({file, v:isVid(file) ? 1 : 0, busy:1, mem:{}})).filter(x => { if (x.v && x.file.size > VIDMAX) { say(`That video is ${Math.round(x.file.size / 1e6)} MB, and the most is ${VIDMAX / 1e6} MB. Trim it in Photos, then try again.`); return false; } return true; });
+ p.list.push(...xs); drawPicks();
+ p.job = p.job.then(async () => { for (const x of xs) { // one at a time, so big photos don’t overwhelm the phone
+  if (pick !== p) return; if (!p.list.includes(x)) continue;
+  const r = x.v ? await still(x.file) : await shrink(x.file, 900, .8);
+  if (!x.v && !r) { p.list = p.list.filter(y => y !== x); say('One of those photos couldn’t be read, so it was left out.'); }
+  else { Object.assign(x, {busy:0, w:r?.w || 1, h:r?.h || 1, blob:r?.blob, url:r?.blob ? URL.createObjectURL(r.blob) : ''}); p.urls.push(x.url); }
+  if (pick === p) drawPicks();
+ } });
+}
+const used = () => all('journal').reduce((n, e) => n + (e.m || []).reduce((a, x) => a + (+x.z || 0), 0), 0);
+const plain = x => ({f:x.f, p:x.p || '', v:x.v ? 1 : 0, w:x.w, h:x.h, z:x.z || 0});
+const upCard = () => demo || !up ? '' : `<section class="card wide" id="up" aria-live="polite">${up.err ? `<h2>That didn’t go through</h2><p>${esc(up.err)}</p><button class="btn full" data-a="upagain">Try again</button><button class="btn txt" data-a="updrop">Don’t share it</button>` : `<h2>Sharing with ${esc(other())}</h2><div class="bar" role="progressbar" aria-label="Sharing"><i></i></div><p class="mute">Keep the app open until this finishes.</p><button class="btn txt" data-a="updrop">Cancel</button>`}</section>`;
+const upBar = () => { const i = $('#up .bar i'); if (i && up) i.style.scale = `${up.pct.toFixed(3)} 1`; };
+async function share(){
+ const u = up; if (!u || (u.ctl && !u.err)) return; u.err = ''; u.ctl = new AbortController(); render();
+ let lock; try { lock = await navigator.wakeLock?.request('screen'); } catch {}
+ try {
+  const fresh = u.list.filter(x => x.file), sig = u.ctl.signal;
+  for (const [i, x] of fresh.entries()) {
+   if (x.ok) continue; const tell = n => { u.pct = (i + n) / fresh.length; if (up === u) upBar(); }; tell(.02);
+   const full = x.v ? x.file : (await shrink(x.file, 2048, .86))?.blob; if (!full) throw {lost:1}; if (sig.aborted) return;
+   const type = x.v ? /webm/.test(x.file.type) ? 'video/webm' : /mp4/.test(x.file.type) || /\.(mp4|m4v)$/i.test(x.file.name) ? 'video/mp4' : 'video/quicktime' : 'image/jpeg', key = x.key ||= newId();
+   x.f = `${u.id}/${key}.${{'image/jpeg':'jpg', 'video/mp4':'mp4', 'video/webm':'webm'}[type] || 'mov'}`; x.p = x.blob ? `${u.id}/${key}-s.jpg` : ''; x.z = full.size + (x.blob?.size || 0);
+   cloud.bin.add([x.f, x.p].filter(Boolean), DAY); // tidied up tomorrow if this never finishes
+   if (x.blob) { await cloud.upload(x.p, x.blob, 'image/jpeg', null, sig, {}); cloud.keepMedia(x.p, x.blob); if (!pics.has(x.p)) pics.set(x.p, URL.createObjectURL(x.blob)); }
+   await cloud.upload(x.f, full, type, n => tell(.05 + .95 * n / full.size), sig, x.mem); if (!x.v) cloud.keepMedia(x.f, full);
+   x.ok = 1; tell(1);
+  }
+  if (up !== u) return;
+  cloud.bin.out(fresh.flatMap(x => [x.f, x.p]));
+  if (!await put(u.path, {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain)})) throw {net:1};
+  if (u.gone.length) cloud.bin.add(files({m:u.gone}), 0);
+  if (up === u) up = null; toast(`Shared with ${other()}`); render();
+ } catch (e) {
+  if (e?.stop || up !== u) return;
+  u.net = !!e?.net; u.err = e?.full ? 'The storage is full. Delete a few older videos, then try again.' : e?.big ? 'One of the videos is too big. Trim it in Photos and add it again.' : e?.no ? 'This account can’t share right now. Try signing out and in again.' : e?.lost ? 'The phone couldn’t open one of the photos again. Please add them once more.' : 'The connection dropped. It’s still here, as long as the app stays open.'; render();
+ } finally { lock?.release?.().catch(() => {}); }
+}
+addEventListener('online', () => { if (up?.err && up.net) share(); loadPhotos(); });
+
+/* full screen, swipe between them */
+const viewer = $('#viewer'); let seen = null;
+function openView(p, at){
+ const e = get(p), m = e?.m; if (!m?.length) return; at = Math.min(at || 0, m.length - 1);
+ viewer.innerHTML = `<div class="reel">${m.map((x, i) => `<div>${x.v ? `<video controls playsinline preload="none" aria-label="Video ${i + 1} of ${m.length}"></video>` : `<img alt="Photo ${i + 1} of ${m.length}">`}</div>`).join('')}</div><div class="vt"><span></span><button data-a="unview" aria-label="Close">${ic('x')}</button></div>`;
+ const me = seen = {m, at:-1, urls:[], got:new Set()}, reel = viewer.firstChild; viewer.showModal(); reel.scrollLeft = at * reel.clientWidth;
+ const load = async i => {
+  const x = m[i], el = reel.children[i]?.firstChild; if (!x || me.got.has(i)) return; me.got.add(i);
+  const small = await pic(x.p); if (seen !== me) return; if (small) x.v ? el.poster = small : el.src ||= small;
+  if (x.v) { el.src = demo ? pics.get(x.f) || '' : await cloud.stream(x.f); return; }
+  if (demo) { el.src = pics.get(x.f) || small; return; }
+  const b = await cloud.media(x.f); if (seen !== me) return; if (!b) { me.got.delete(i); return; } const u = URL.createObjectURL(b); me.urls.push(u); el.src = u;
+ };
+ const land = () => { const i = Math.round(reel.scrollLeft / (reel.clientWidth || 1)); if (seen !== me || i === me.at) return; me.at = i; viewer.querySelector('.vt span').textContent = m.length > 1 ? `${i + 1} of ${m.length}` : ''; viewer.querySelectorAll('video').forEach((v, k) => { if (reel.children[i] !== v.parentNode) v.pause(); }); load(i).then(() => { load(i + 1); load(i - 1); }); };
+ reel.addEventListener('scroll', land, {passive:true}); land();
+}
+function closeView(){ if (!viewer.open) return; viewer.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); const s = seen; seen = null; viewer.close(); viewer.innerHTML = ''; s?.urls.forEach(u => URL.revokeObjectURL(u)); }
+viewer.addEventListener('cancel', e => { e.preventDefault(); closeView(); });
 
 /* ---------- the day she arrives ---------- */
 function petals(many = 26){
@@ -458,7 +544,7 @@ const SH = {
  span: a => { const e = get(a) || {}; return `<div class="in">${head('Contraction')}<p>${esc(desc(e))}, started ${esc(stamp(e.t))}</p><button class="btn alt full" data-a="del" data-v="${esc(a)}">Delete this</button></div>`; },
  born: () => { const s = S(); return `<form data-f="born">${head(s.phase === 'after' ? 'Birth details' : 'Isabella’s here!')}<p>${s.phase === 'after' ? 'Change anything that isn’t right.' : 'Congratulations, all of you. Fill in what you know. You can change it later.'}</p><div><label class="f" for="f-bt">Born on</label><input type="datetime-local" id="f-bt" name="bt" value="${localDT(s.birthT || Date.now())}"></div>${chips('type', 'Type of birth, for the right recovery notes', [['vaginal','Vaginal'],['csection','C-section']], s.birthType)}${foot(s.phase === 'after' ? 'Save' : 'Welcome, Isabella')}</form>`; },
  notes: () => `<form data-f="notes">${head(`What ${your()} provider said`)}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
- entry: a => { const e = a ? get(a) : {}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}${field('text', 'One line is plenty', e.text, 'area', 'maxlength="3000"')}<div><label class="f" for="f-ph">${e.ph ? 'Replace the photo' : 'Photo, if you like'}</label><input type="file" id="f-ph" name="ph" accept="image/*"></div><label class="sw"><input type="checkbox" name="share" value="1"${e.sh ? ' checked' : ''}> Share with ${esc(role() === 'mama' ? mate() : mama())}</label>${foot('Save', a)}</form>`; },
+ entry: a => { const e = a ? get(a) : {}; pick?.urls.forEach(u => u && URL.revokeObjectURL(u)); pick = {list:(e.m || []).map(x => ({...x})), gone:[], urls:[], job:Promise.resolve()}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}<div class="picks" id="picks"></div><label class="btn alt full pickbtn hero2">${ic('photo')}<span>Choose photos or videos</span><input type="file" id="f-ph" accept="image/*,video/*" multiple></label>${field('text', 'A few words, if you like', e.text, 'area', 'maxlength="3000"')}<p class="mute">${esc(other())} will see it too.</p>${foot(a ? 'Save' : `Share with ${esc(other())}`, a)}</form>`; },
  settings: () => { const s = S(); return `<form data-f="settings">${head('Settings')}
  <button class="btn alt full" type="button" data-a="tourmenu">${ic('heart')} Practice mode</button>
  ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Light'],['dark','Dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. Light and Dark stay that way.</p>
@@ -470,7 +556,7 @@ const SH = {
  <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Show the visits from your Apple Calendar.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
  <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p><button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}
  <h3>Your account</h3><button class="btn alt full" type="button" data-a="sheet" data-v="pw">Change my password</button><button class="btn txt" type="button" data-a="signout">Sign out of this phone</button>
- <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, appointments, lists and the body part of check-ins. The app shows moods, private notes and private moments only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
+ <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, little moments, appointments, lists and the body part of check-ins. The app shows moods and private notes only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
  <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button></form>`; },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
@@ -480,7 +566,7 @@ const SH = {
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
 };
 function open(name, arg){
- const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.scrollTop = 0; tick();
+ const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.scrollTop = 0; tick(); if (name === 'entry') drawPicks();
  if (was) move(dlg.firstElementChild, [{opacity:0, translate:'28px 0'}, {opacity:1, translate:'0 0'}], 420, SMOOTH);
 }
 /* The real pop-up closes at once, so nothing waits on motion. A lifeless copy slides away. */
@@ -553,32 +639,25 @@ const F = {
  async notes(v){ if (await patch('settings/main', {notes:v.notes.trim()})) toast('Saved'); },
  async settings(v){ const s = {}; for (const k of ['mama','mate','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
  async entry(v, a){
-  const old = a && get(a), id = a ? a.split('/').pop() : newId(), file = v.ph?.size ? v.ph : null; let img = null;
-  if (file) { img = await shrink(file); if (!img) return 'That photo couldn’t be read. Try another one.'; }
-  if (!v.text.trim() && !img && !old?.ph) return 'Add a line or a photo first.';
-  const e = {t:old?.t || Date.now(), by:role(), text:v.text.trim(), ph:!!(img || old?.ph), sh:!!v.share}, mp = `${me()}/photos/${id}`;
-  if (img) { if (!await put(mp, {d:img})) return 'The photo didn’t save. Try again.'; phc.set(mp, img); }
-  if (!await put(`${me()}/journal/${id}`, e)) return 'That didn’t save. Try again.';
-  if (e.sh) {
-   if (e.ph) { let d = img || phc.get(mp); if (!d && !demo) try { d = (await db.doc(mp).get()).data()?.d; } catch {} if (d) await put(`photos/${id}`, {d}); }
-   await put(`journal/${id}`, e);
-  } else if (old?.sh) { await del(`journal/${id}`); await del(`photos/${id}`); }
-  toast(e.sh ? 'Saved and shared' : 'Saved, just for you'); emit('entry');
+  const p = pick, old = a && get(a), text = v.text.trim(), id = a ? a.split('/').pop() : newId(); await p.job; if (pick !== p) return;
+  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain)};
+  if (!text && !p.list.length) return $('#sheet .err').textContent || 'Choose a photo or video first.';
+  if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return emit('entry'); }
+  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); toast(a ? 'Saved' : `Shared with ${other()}`); return emit('entry'); }
+  if (up) return 'Your last moment is still being shared. Wait for it to finish, then try again.';
+  if (used() + add.reduce((n, x) => n + (x.v ? x.file.size : 1.2e6), 0) > ROOM) return 'There isn’t room for that. Delete a few older videos first.';
+  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, pct:0, err:''}; share(); emit('entry');
  }
 };
 async function save(p, d, ev){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); emit(ev); } }
 async function remove(p){
  const old = get(p); if (!old) return; const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
  if (old.k === 'in' && get(mp)) extra.push([mp, get(mp)]);
- if (p.startsWith(me() + '/journal')) {
-  const ph = `${me()}/photos/${id}`; let d = demo ? DM.get(ph)?.d : phc.get(ph);
-  if (old.ph && !d && !demo) try { d = (await db.doc(ph).get()).data()?.d; } catch {}
-  if (d) extra.push([ph, {d}]);
-  if (old.sh) { extra.push([`journal/${id}`, old]); if (d) extra.push([`photos/${id}`, {d}]); }
- }
+ const fs = p.startsWith('journal/') ? files(old) : [];
  if (!await del(p)) return;
  for (const [k] of extra) await del(k);
- toast('Deleted', 'Undo', async () => { for (const [k, v] of extra) await put(k, v); await put(p, old); });
+ if (fs.length && !demo) cloud.bin.add(fs, 30000);
+ toast('Deleted', 'Undo', async () => { if (fs.length && !demo) cloud.bin.out(fs); for (const [k, v] of extra) await put(k, v); await put(p, old); });
 }
 async function ask(what, text){
  const t = Date.now(), id = newId(); if (!await addLog({k:'need', t, what, text:text || '', s:0, by:'mama'}, id)) return;
@@ -626,6 +705,9 @@ const A = {
   if (n - s > 6 * HR && !demo) return open('slp', p); // maybe nobody tapped when she woke
   toast(`She slept ${len(n - s)}`, 'Undo', async () => { await del(p); await put('live/sleep', {s}); });
  },
+ view(p, i){ openView(p, +i); }, unview(){ closeView(); }, moremoments(){ momentsShown += 12; render(); },
+ unpick(i){ if (!pick) return; const [x] = pick.list.splice(+i, 1); if (x?.f && !x.file) pick.gone.push(x); if (cur) cur.touched = true; drawPicks(); },
+ upagain(){ share(); }, updrop(){ const u = up; if (!u) return; up = null; u.ctl.abort(); cloud.bin.add(u.list.filter(x => x.file && x.f).flatMap(x => [x.f, x.p]).filter(Boolean), MIN); render(); toast('Not shared'); },
  morenotes(){ keptShown += 10; render(); },
  async con(){
   const c = get('live/now')?.c;
@@ -651,7 +733,7 @@ const A = {
   b.dataset.a = newest ? 'getupdate' : 'checkupdate'; b.textContent = newest ? `Update to ${newest}` : 'Check for updates';
   const p = $('#ver'); if (p) p.textContent = !v ? `Couldn’t check. Are you online? You have version ${VERSION}.` : newest ? `Version ${newest} is ready. You have ${VERSION}.` : `You’re up to date with version ${VERSION}.`;
  },
- async getupdate(v, j, b){ b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
+ async getupdate(v, j, b){ if (up) return toast('Your moment is still being shared. Update after that.'); b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
  noalerts(){ LS.set('mi-noalerts', '1'); render(); }, reload(){ location.reload(); }, signout(){ open('signout'); }, reallyout(){ cloud.logout(); },
  tourmenu(){ open('tourmenu'); }, tour(k){ startTour(k); },
  play(){ close(); const r = demo?.role || role() || 'mama', ph = demo ? after() : (S().phase === 'after'); seed(ph ? 'after' : 'before', r); tour = null; tab = 'today'; render(); scrollTo(0, 0); },
@@ -661,7 +743,7 @@ const A = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
-document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); });
+document.addEventListener('change', e => { if (e.target.id === 'f-ph') { addFiles([...e.target.files]); e.target.value = ''; } if (e.target.name === 'look') look(e.target.value); });
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
  f.busy = true; b.disabled = true; const mineCur = cur, arg = cur?.arg || '', v = Object.fromEntries(new FormData(f)); let er; failed = '';
@@ -693,7 +775,7 @@ const TOURS = {
   {tab:'today', x:'Hi! This is a pretend copy, so you can’t break anything. We’ll look at one thing at a time.'},
   {tab:'today', at:'#fromdad', x:'When Dad sends you a hug or a note, it’s right here. Tap Love it to send some back.', on:'love'},
   {tab:'today', at:'#needs', x:'Need something? Tap Water. It goes straight to Dad’s phone.', on:'need'},
-  {tab:'today', at:'#t-warn', x:'This button is always here. If something feels wrong, tap it to see when to call. Try it.', on:'tab-signs'},
+  {tab:'today', at:'#t-warn', x:'This button is on your Today page. If something feels wrong, tap it to see when to call. Try it.', on:'tab-signs'},
   {tab:'signs', x:'Calls are one tap from here. You never need to be sure before you call.'},
   {tab:'today', at:'nav', x:'These four buttons take you around. Today always brings you home.'}]},
  labor:{role:'mama', phase:'before', name:'When labor starts', sub:'The timer, in 4 small steps', end:'Start, stop, and it does the counting. Dad can run it for you too.', s:[
@@ -707,7 +789,7 @@ const TOURS = {
   {tab:'today', at:'#slp', x:'When Isabella dozes off, tap Fell asleep. Tap again when she wakes and it adds up the time.', on:'slp'},
   {tab:'today', at:'#t-med', x:'Medicine works the same way, so nobody has to remember at 3am. Tap it, pick the sample one, and save.', on:'med'},
   {tab:'recovery', at:'#moodc', x:'Your moods show up here. The app keeps them to you unless you choose to share one.'},
-  {tab:'journal', at:'#jr', x:'And this is for the sweet bits. A photo or one line, private unless you share it.'}]},
+  {tab:'journal', at:'#jr', x:'And this is for the sweet bits. Photos and videos you add show up for Dad too, and his for you.'}]},
  mate:{role:'partner', phase:'after', name:'How to help her', sub:'About a minute', end:'Turn on alerts so your phone buzzes when she asks. Alerts can be late, so for anything urgent she should still call.', s:[
   {tab:'today', at:'#reqs', x:'When she asks for something, it lands here. Tap “On it” so she knows you saw it.', on:'needgo'},
   {tab:'today', at:'#reqs', x:'Once she has it, tap Done.', on:'needdone'},
