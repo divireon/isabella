@@ -125,7 +125,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.5.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.5.1'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -502,7 +502,7 @@ const viewer = $('#viewer'); let seen = null;
 function openView(p, at){
  const e = get(p), m = e?.m; if (!m?.length) return; at = Math.min(at || 0, m.length - 1);
  viewer.innerHTML = `<div class="reel">${m.map((x, i) => `<div>${x.v ? `<video controls playsinline preload="none" aria-label="Video ${i + 1} of ${m.length}"></video>` : `<img alt="Photo ${i + 1} of ${m.length}">`}</div>`).join('')}</div><div class="vt"><span></span><button data-a="unview" aria-label="Close">${ic('x')}</button></div>`;
- const me = seen = {m, at:-1, urls:[], got:new Set()}, reel = viewer.firstChild; viewer.showModal(); reel.scrollLeft = at * reel.clientWidth;
+ const me = seen = {m, at:-1, urls:[], got:new Set()}, reel = viewer.firstChild; viewer.showModal(); viewer.focus(); reel.scrollLeft = at * reel.clientWidth;
  const load = async i => {
   const x = m[i], el = reel.children[i]?.firstChild; if (!x || me.got.has(i)) return; me.got.add(i);
   const small = await pic(x.p); if (seen !== me) return; if (small) x.v ? el.poster = small : el.src ||= small;
@@ -533,7 +533,7 @@ function toast(msg, label, fn){
 }
 
 /* ---------- sheets ---------- */
-const dlg = $('#sheet'); let cur = null;
+const dlg = $('#sheet'); let cur = null; dlg.tabIndex = viewer.tabIndex = -1; // pop-ups take the focus themselves, or Safari draws a ring around the X
 const head = t => `<div class="hd"><h2 id="sh">${esc(t)}</h2><button type="button" data-a="close" aria-label="Close">${ic('x')}</button></div>`;
 const chips = (name, legend, opts, val, cls) => `<fieldset><legend>${legend}</legend><div class="chips ${cls || ''}">${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${esc(v)}"${String(v) === String(val) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`;
 const field = (name, label, val, type, extra) => `<div><label class="f" for="f-${name}">${label}</label>${type === 'area' ? `<textarea id="f-${name}" name="${name}" ${extra || ''}>${esc(val)}</textarea>` : `<input id="f-${name}" name="${name}" type="${type || 'text'}" value="${esc(val)}" ${extra || ''}>`}</div>`;
@@ -562,23 +562,22 @@ const SH = {
  notes: () => `<form data-f="notes">${head(`What ${your()} provider said`)}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
  entry: a => { const e = a ? get(a) : {}; pick?.urls.forEach(u => u && URL.revokeObjectURL(u)); pick = {list:(e.m || []).map(x => ({...x})), gone:[], urls:[], job:Promise.resolve()}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}<div class="picks" id="picks"></div><label class="btn alt full pickbtn hero2">${ic('photo')}<span>Choose photos or videos</span><input type="file" id="f-ph" accept="image/*,video/*" multiple></label>${field('text', 'A few words, if you like', e.text, 'area', 'maxlength="3000"')}<p class="mute">${esc(other())} will see it too.</p>${foot(a ? 'Save' : `Share with ${esc(other())}`, a)}</form>`; },
  settings: () => { const s = S(); return `<form data-f="settings">${head('Settings')}
- <button class="btn alt full" type="button" data-a="tourmenu">${ic('heart')} Practice mode</button>
- ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Light'],['dark','Dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. Light and Dark stay that way.</p>
+ ${demo ? hint() : `<button class="btn alt full" type="button" data-a="tourmenu">${ic('heart')} Practice mode</button>
+ ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Light'],['dark','Dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. Light and Dark stay that way.</p>`}
  ${field('mama', 'What should the app call Mom?', s.mama, 'text', 'placeholder="Mom" maxlength="30" autocomplete="off"')}${field('mate', 'And Dad?', s.mate, 'text', 'placeholder="Dad" maxlength="30" autocomplete="off"')}
  ${field('nick', 'Isabella’s nickname, for alerts', s.nick, 'text', 'placeholder="Isabella" maxlength="30" autocomplete="off"')}<p class="mute">Reminders on both phones will use it. The app itself still says Isabella.</p>
  ${field('ldPhone', 'Labor and delivery phone', s.ldPhone, 'tel', 'maxlength="30"')}${field('docPhone', mom() ? 'Your provider’s phone' : 'Her provider’s phone', s.docPhone, 'tel', 'maxlength="30"')}${field('pedPhone', 'Pediatrician’s phone', s.pedPhone, 'tel', 'maxlength="30"')}
  ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
  ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}${foot('Save')}
- <h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
+ ${demo ? `<h3>Alerts</h3><button class="btn alt full" type="button" data-a="sheet" data-v="rem">${ic('bell')} Reminders</button>` : `<h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
  <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Show the visits from your Apple Calendar.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
- <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p><button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}<button class="btn alt full" type="button" data-a="sheet" data-v="rem">${ic('bell')} Reminders</button>
+ <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}<button class="btn alt full" type="button" data-a="sheet" data-v="rem">${ic('bell')} Reminders</button>${alertsAre === 'on' ? '<button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : ''}
  <h3>Your account</h3><button class="btn alt full" type="button" data-a="sheet" data-v="pw">Change my password</button><button class="btn txt" type="button" data-a="signout">Sign out of this phone</button>
- <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, little moments, appointments, lists and the body part of check-ins. The app shows moods and private notes only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
- <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button></form>`; },
+ <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button>`}</form>`; }, // the rest changes the real app, so practice leaves it out
  rem: () => {
   const v = Object.fromEntries(Object.keys(REM).map(k => [k, remSet(k)])), tick = (k, label) => `<label class="sw"><input type="checkbox" name="${k}" value="1"${v[k] ? ' checked' : ''}> ${label}</label>`;
   const pickOne = (k, label, opts, say) => `<label class="pickrow" for="f-${k}"><span>${label}</span><select id="f-${k}" name="${k}">${(opts.includes(v[k]) ? opts : [...opts, v[k]].sort((a, b) => a - b)).map(x => `<option value="${x}"${x === v[k] ? ' selected' : ''}>${say(x)}</option>`).join('')}</select></label>`;
-  const off = {off:'<p>Alerts aren’t on for this phone yet, so reminders can’t reach it.</p><button class="btn full" type="button" data-a="alerts">Turn on alerts</button>', install:'<p>Reminders can’t reach this phone yet. First tap Share in Safari, then Add to Home Screen, and open the app from there.</p>', blocked:'<p>Alerts are turned off for this app, so reminders can’t reach this phone. You can allow them in your phone’s notification settings.</p>', none:'<p>This browser can’t show alerts, so reminders can’t reach it.</p>'}[alertsAre] || '';
+  const off = {off:'<p>Alerts aren’t on for this phone yet, so reminders can’t reach it.</p><button class="btn full" type="button" data-a="alerts">Turn on alerts</button>', install:'<p>Reminders can’t reach this phone yet. First tap Share in Safari, then Add to Home Screen, and open the app from there.</p>', blocked:'<p>Alerts are turned off for this app, so reminders can’t reach this phone. You can allow them in your phone’s notification settings.</p>', none:'<p>This browser can’t show alerts, so reminders can’t reach it.</p>'}[demo ? '' : alertsAre] || '';
   return `<form data-f="rem">${head('Reminders')}${off}<p>You and ${esc(other())} get the same ones, at the same time.${after() ? '' : ' They start once Isabella’s here.'}</p>
   <div class="rbox">${tick('remFeedOn', 'Time to eat again')}<div class="more">${pickOne('remFeed', 'Remind us after', [1.5, 2, 2.5, 3, 3.5, 4, 5, 6], hoursText)}<p id="ex-feed">${remSay('feed', v)}</p><p class="mute">Counts from the last feed either of you logged.</p>${tick('remNight', 'At night too, 10 PM to 7 AM')}<p class="mute">Turn this on if her doctor wants her woken to eat.</p></div></div>
   <div class="rbox">${tick('remWakeOn', 'Wake window ending')}<div class="more">${pickOne('remWake', 'She can be awake for', [30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240], minsText)}${pickOne('remAhead', 'Remind us', [0, 5, 10, 15, 20], m => m ? `${m} min before` : 'When it’s over')}<p id="ex-wake">${remSay('wake', v)}</p><p class="mute">Counts from when one of you taps “She’s up”. Always quiet at night.</p></div></div>
@@ -592,7 +591,7 @@ const SH = {
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
 };
 function open(name, arg){
- const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.scrollTop = 0; tick(); if (name === 'entry') drawPicks();
+ const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.focus({preventScroll:true}); dlg.scrollTop = 0; tick(); if (name === 'entry') drawPicks();
  if (was) move(dlg.firstElementChild, [{opacity:0, translate:'28px 0'}, {opacity:1, translate:'0 0'}], 420, SMOOTH);
 }
 /* The real pop-up closes at once, so nothing waits on motion. A lifeless copy slides away. */
@@ -771,7 +770,9 @@ const A = {
  leave(){ demo = null; tour = null; DM.clear(); close(); tab = 'today'; $('#toast').textContent = ''; render(); scrollTo(0, 0); },
  next(){ step(1); }, back(){ step(-1); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
+/* tapping another button in Settings or Reminders keeps what was typed there. Only the X leaves without saving */
+function keepTyped(b){ const f = b.closest('#sheet form'); if (!cur?.touched || b.dataset.a === 'close' || !['settings', 'rem'].includes(f?.dataset.f)) return; cur.touched = false; F[f.dataset.f](Object.fromEntries(new FormData(f))); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; keepTyped(b); A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
 document.addEventListener('change', e => { if (e.target.id === 'f-ph') { addFiles([...e.target.files]); e.target.value = ''; } if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
 document.addEventListener('submit', async e => {
