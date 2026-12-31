@@ -126,7 +126,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 4px;t
 .vday{font-size:20px;font-weight:700;line-height:1.35}
 .vday+p{margin-top:6px}
 .vd{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mute)}
-.vd.mama{background:var(--go)}.vd.isabella{background:light-dark(#7b68b3,#bcaef0)}
+.vd.mama{background:light-dark(#7b68b3,#bcaef0)}.vd.isabella{background:var(--go)}
 .mhead{display:flex;align-items:center;justify-content:space-between}
 .mhead button{width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);display:grid;place-items:center;padding:0}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:2px;margin:0 -9px;text-align:center}
@@ -143,7 +143,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:7px 4px;t
 .vrow .vd{width:6px;height:auto;align-self:stretch;border-radius:3px;margin:3px 0}
 .vrow svg{width:20px;height:20px;color:var(--mute)}
 .vnote{background:var(--soft);border-radius:16px;padding:12px 14px}
-.named{display:none}form:has(input[name=q][value=other]:checked) .named{display:block}
 .two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:10px}
 .two input{position:relative}
 .two .mt:not(:focus)::before{content:attr(data-say);position:absolute;inset:1px;display:flex;align-items:center;padding:0 12px;border-radius:15px;background:var(--bg);color:var(--mute);pointer-events:none}

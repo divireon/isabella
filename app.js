@@ -84,7 +84,6 @@ const dayLong = t => new Date(t).toLocaleDateString([], {weekday:'long', month:'
 const dayNear = t => { const k = dkey(t), x = new Date(); x.setDate(x.getDate() + 1); return k === dkey(Date.now()) ? 'Today' : k === dkey(x) ? 'Tomorrow' : dayLong(t); };
 const apptWhen = e => e.d ? dayNear(e.s) : `${dayNear(e.s)} at ${clock(e.s)}`;
 const forWho = e => e.who === 'mama' ? mama() : e.who === 'isabella' ? 'Isabella' : '';
-const QUICK = () => after() ? [['Pediatrician','isabella'],['Checkup','mama'],['Lactation visit','mama']] : [['Checkup','mama'],['Ultrasound','mama'],['Pediatrician','isabella']];
 /* its reminder: how long before, and the moment both phones buzz. If that has already gone by, the next shorter notice is used */
 const LEADS = [[0,'No reminder'],[60,'1 hour before'],[120,'2 hours before'],[1440,'1 day before'],[2880,'2 days before'],[10080,'1 week before']], LEAD = 1440;
 const leadName = m => LEADS.find(x => x[0] === m)?.[1] || '1 day before';
@@ -92,7 +91,7 @@ const before = (t, m) => { if (m < 1440) return t - m * MIN; const d = new Date(
 const buzz = (t, m) => { const l = LEADS.map(x => x[0]).filter(x => x && x <= m).reverse().find(x => before(t, x) > Date.now()); return l ? {m:l, at:before(t, l)} : null; };
 const buzzAt = (t, m, old) => old && old.t === t && old.rem === m ? old.ra || 0 : buzz(t, m)?.at || 0; // fixing a typo never sets it off twice
 function buzzSay(t, m, old){
- if (!m) return 'No reminder for this one.'; if (!t) return `Both phones get a reminder ${leadName(m)}.`; if (t < Date.now()) return 'That time has already passed, so there’s no reminder.';
+ if (!m) return 'No reminder for this one.'; if (t < Date.now()) return 'That time has already passed, so there’s no reminder.';
  const at = buzzAt(t, m, old); if (!at) return 'It’s too soon for a reminder.'; if (at <= Date.now()) return 'Its reminder has already gone out.';
  const got = LEADS.find(x => x[0] && before(t, x[0]) === at)?.[0] || m;
  return `Both phones buzz ${dayNear(at).replace(/^To/, 'to')} at ${clock(at)}.${got < m ? ` That’s ${leadName(got)}, because ${leadName(m)} has already passed.` : ''}`;
@@ -143,7 +142,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.6.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.6.1'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -477,12 +476,12 @@ const SH = {
   const e = visits().find(x => x._p === a); if (!e) return `<div class="in">${head('Appointment')}<p>This one isn’t on the calendar anymore.</p></div>`; const mine = !a.startsWith('cal/');
   return `<div class="in">${head(e.n)}<div><p class="vday">${esc(dayNear(e.s))}${e.d ? '' : `<br>at ${esc(clock(e.s))}`}</p>${forWho(e) ? `<p>For ${esc(forWho(e))}</p>` : ''}</div>${e.l ? `<div><p class="entry">${esc(e.l)}</p><a class="btn txt" href="https://maps.apple.com/?q=${encodeURIComponent(e.l)}" target="_blank" rel="noopener">${ic('pin')} Open in Maps</a></div>` : ''}${e.note ? `<p class="entry vnote">${esc(e.note)}</p>` : ''}${mine ? `${e.t > Date.now() ? `<p class="mute">${esc(buzzSay(e.t, e.rem, e))}</p>` : ''}<button class="btn full" data-a="sheet" data-v="appt" data-arg="${esc(a)}">${ic('pen')} Edit</button><button class="btn alt full" data-a="sheet" data-v="appt" data-arg="copy/${esc(a)}">${ic('copy')} Copy to a new day</button>` : '<p class="mute">This one comes from Apple Calendar, so change it there.</p>'}</div>`; },
  appt: a => { // '' is a new one, day/2027-01-06 a new one on that day, copy/appts/x a copy, appts/x an edit
-  const copy = a.startsWith('copy/'), day = a.startsWith('day/') ? a.slice(4) : '', src = copy ? a.slice(5) : day ? '' : a, e = src && get(src) || {}, edit = src && !copy, q = !e.n ? '' : QUICK().some(x => x[0] === e.n) ? e.n : 'other', rem = has(e.rem) ? e.rem : LEAD, d = edit && e.t ? dkey(e.t) : day, t = e.t ? localDT(e.t).slice(11) : '';
+  const copy = a.startsWith('copy/'), day = a.startsWith('day/') ? a.slice(4) : '', src = copy ? a.slice(5) : day ? '' : a, e = src && get(src) || {}, edit = src && !copy, rem = has(e.rem) ? e.rem : LEAD, d = edit && e.t ? dkey(e.t) : day, t = e.t ? localDT(e.t).slice(11) : '';
   const pickAt = (k, label, v, say) => `<div><label class="f" for="f-${k}">${label}</label><input type="${k === 'day' ? 'date' : 'time'}" id="f-${k}" name="${k}" value="${v}" data-say="${say}"${v ? '' : ' class="mt"'}></div>`;
-  return `<form data-f="appt"${src ? ' data-set="1"' : ''}>${head(edit ? 'Edit appointment' : copy ? 'Copy to a new day' : 'Add an appointment')}${hint()}${chips('q', 'What is it?', [...QUICK().map(([n]) => [n, n]), ['other', 'Something else']], q)}<div class="named">${field('n', 'What should we call it?', q === 'other' ? e.n : '', 'text', 'maxlength="60" autocomplete="off"')}</div>${chips('who', 'Who’s it for?', [['mama', esc(mama())], ['isabella', 'Isabella']], e.who || (after() ? 'isabella' : 'mama'))}
+  return `<form data-f="appt">${head(edit ? 'Edit appointment' : copy ? 'Copy to a new day' : 'Add an appointment')}${hint()}${field('n', 'What is it?', e.n, 'text', 'maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Type a name"')}${chips('who', 'Who’s it for?', [['mama', esc(mama())], ['isabella', 'Isabella']], e.who || (after() ? 'isabella' : 'mama'))}
   <div class="two">${pickAt('day', 'Day', d, 'Pick a day')}${pickAt('time', 'Time', t, 'Pick a time')}</div>
-  <details class="morev"${src ? ' open' : ''}><summary>${ic('next')} More details</summary><div>${field('l', 'Where is it?', e.l, 'text', 'maxlength="200" autocomplete="off" placeholder="Name or address"')}${field('note', 'Notes', e.note, 'area', 'maxlength="1000" placeholder="What to bring or ask"')}<label class="pickrow" for="f-rem"><span>Remind us</span><select id="f-rem" name="rem">${LEADS.map(([m, l]) => `<option value="${m}"${m === rem ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></details>
-  <p class="mute" id="buzz" aria-live="polite">${esc(buzzSay(d && t ? new Date(`${d}T${t}`).getTime() : 0, rem, edit ? e : null))}</p>${!demo && alertsAre && alertsAre !== 'on' ? '<p class="mute">Alerts aren’t on for this phone yet, so it won’t buzz. You can turn them on in Settings.</p>' : ''}${foot('Save for both of us', edit ? a : '')}</form>`; },
+  <details class="morev"${src ? ' open' : ''}><summary>${ic('next')} More details</summary><div>${field('l', 'Where is it?', e.l, 'text', 'maxlength="200" autocomplete="off" enterkeyhint="done" placeholder="Name or address"')}${field('note', 'Notes', e.note, 'area', 'maxlength="1000" placeholder="What to bring or ask"')}<label class="pickrow" for="f-rem"><span>Remind us</span><select id="f-rem" name="rem">${LEADS.map(([m, l]) => `<option value="${m}"${m === rem ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></details>
+  ${!demo && alertsAre && alertsAre !== 'on' ? '<p class="mute">Alerts aren’t on for this phone yet, so it won’t buzz. You can turn them on in Settings.</p>' : ''}${foot('Save for both of us', edit ? a : '')}</form>`; },
  cal: () => { const c = cal(); return c.on ? `<div class="in">${head('Apple Calendar')}<p>${c.bad ? 'This calendar can’t be read anymore. Its link may have changed.' : `Showing <b>${esc(c.name || 'your calendar')}</b>, checked <span data-ago="${c.at}"></span>.`}</p><p class="mute">It checks by itself while the app is open. Apple can take a while to pass changes along.</p><button class="btn full" type="button" data-a="calcheck">Check now</button><button class="btn txt" type="button" data-a="caloff">Disconnect this calendar</button></div>` : `<form data-f="cal">${head('Apple Calendar')}<p>Your appointments can show up here for both of you.</p><ol class="steps"><li>In Apple Calendar, tap Calendars, then Add Calendar. Make one just for appointments and move them into it.</li><li>Tap the ⓘ next to it and turn on Public Calendar.</li><li>Tap Share Link, then Copy.</li><li>Paste it here.</li></ol>${field('url', 'Calendar link', '', 'text', 'placeholder="webcal://…" required maxlength="500" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"')}<p class="mute">Anyone who has the link can see everything in that calendar, so keep only appointments in it. The app stores the link privately and never shows it again.</p>${foot('Connect')}</form>`; },
  note: () => `<form data-f="note">${head(`A note for ${mama()}`)}${hint()}${field('text', 'A line or two is perfect', '', 'area', 'maxlength="280" required')}${foot('Send it')}</form>`,
  slp: a => { const now = a === 'now', e = now ? {t:asleep()} : a ? get(a) || {} : {}, n = Date.now(), at = (k, label, v) => `<div><label class="f" for="f-${k}">${label}</label><input type="datetime-local" id="f-${k}" name="${k}" value="${v ? localDT(v) : ''}"></div>`; return `<form data-f="slp">${head(now ? 'Fix the time' : !a ? 'Add a sleep' : e.end - e.t > 6 * HR ? 'Is this right?' : 'Edit sleep')}${hint()}${at('st', 'Fell asleep', e.t || n - HR)}${at('en', now ? 'Woke up. Leave this empty if she’s still asleep' : 'Woke up', now ? 0 : e.end || n)}${foot('Save', now ? '' : a)}</form>`; },
@@ -594,8 +593,8 @@ const F = {
  async notes(v){ if (await patch('settings/main', {notes:v.notes.trim()})) toast('Saved'); },
  async settings(v){ const s = {}; for (const k of ['mama','mate','nick','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
  async appt(v, a){
-  const copy = a.startsWith('copy/'), edit = a && !copy && !a.startsWith('day/'), old = edit ? get(a) : null, n = v.q === 'other' ? v.n.trim() : v.q, now = Date.now();
-  if (!v.q) return 'Pick what it is.'; if (!n) return 'Give it a short name.'; if (!v.day) return 'Pick the day.'; if (!v.time) return 'Pick the time.';
+  const copy = a.startsWith('copy/'), edit = a && !copy && !a.startsWith('day/'), old = edit ? get(a) : null, n = v.n.trim(), now = Date.now();
+  if (!n) return 'Give it a name.'; if (!v.day) return 'Pick the day.'; if (!v.time) return 'Pick the time.';
   const t = new Date(`${v.day}T${v.time}`).getTime(); if (!t) return 'Check the day and the time.';
   if (t !== old?.t && v.day < dkey(now)) return 'That day has already passed. Pick a later one.';
   if (t > now + 730 * DAY) return 'That’s more than two years away. Check the year.';
@@ -697,15 +696,11 @@ const A = {
 function keepTyped(b){ const f = b.closest('#sheet form'); if (!cur?.touched || b.dataset.a === 'close' || !['settings', 'rem'].includes(f?.dataset.f)) return; cur.touched = false; F[f.dataset.f](Object.fromEntries(new FormData(f))); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; keepTyped(b); A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
-document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (f?.dataset.f === 'appt') apptForm(f, e.target); if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
+document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (e.target.dataset.say) e.target.classList.toggle('mt', !e.target.value); if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
+/* return on the appointment screen just puts the keyboard away. There’s still a day and a time to pick */
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches?.('[data-f=appt] input[type=text]')) { e.preventDefault(); e.target.blur(); } });
 /* an empty time starts at 9:00, so the iPhone’s wheel doesn’t open on an odd minute */
-document.addEventListener('focusin', e => { const x = e.target; if (x.type !== 'time' || x.value) return; x.value = '09:00'; if (cur) cur.touched = true; apptForm(x.form, x); });
-/* the Add screen fills in what it can, and says when the phones will buzz */
-function apptForm(f, x){
- if (x.name === 'who') f.dataset.set = 1; const w = x.name === 'q' && !f.dataset.set && QUICK().find(q => q[0] === x.value); if (w) f.elements.who.value = w[1];
- if (x.dataset.say) x.classList.toggle('mt', !x.value);
- const v = Object.fromEntries(new FormData(f)), t = v.day && v.time ? new Date(`${v.day}T${v.time}`).getTime() : 0, s = buzzSay(t, +v.rem, cur?.arg.startsWith('appts/') ? get(cur.arg) : null), p = f.querySelector('#buzz'); if (p.textContent !== s) p.textContent = s;
-}
+document.addEventListener('focusin', e => { const x = e.target; if (x.type !== 'time' || x.value) return; x.value = '09:00'; x.classList.remove('mt'); if (cur) cur.touched = true; });
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
  f.busy = true; b.disabled = true; const mineCur = cur, arg = cur?.arg || '', v = Object.fromEntries(new FormData(f)); let er; failed = '';
