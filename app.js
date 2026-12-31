@@ -58,7 +58,7 @@ const R = new Map(), DM = new Map();
 let db = null, uid = null, state = 'loading', late = false, tab = 'today', demo = null, tour = null;
 let daysShown = 2, seg = null, from = null, busyNeeds = new Set();
 const ok = new Set(), months = new Set(), queue = {};
-LS.set('mi-kicks', null); // left over from the old kick counter
+for (const k of ['mi-kicks', 'mi-rem']) LS.set(k, null); // left over from the old kick counter, and from when each phone had its own reminders
 const D = () => demo ? DM : R;
 const my = () => `data/users/${uid}/private`, me = () => demo ? `data/users/demo-${demo.role}/private` : my();
 const get = p => D().get(p);
@@ -106,7 +106,7 @@ function sub(ref, pre, one){
  ref.onSnapshot(s => {
   if (one) {
    s.exists ? R.set(pre, s.data()) : R.delete(pre);
-   if (pre === my() && myRole() !== toldRole) { toldRole = myRole(); cloud.remind(); } // whose phone this is decides which reminders start on
+   if (pre === my() && myRole() !== toldRole) { toldRole = myRole(); cloud.remind(); } // the server goes by the time zone Mom’s phone is in
   }
   else {
    const n = pre.split('/').length + 1;
@@ -125,7 +125,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.4.1'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.5.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -133,7 +133,7 @@ const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().
 let instant = false, lateT, signing = false;
 async function connect(){
  if (!cloud) { state = 'offline'; return render(); }
- cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !up && !dlg.open && !viewer.open && !document.activeElement?.matches('input,textarea,select'), remRow);
+ cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !up && !dlg.open && !viewer.open && !document.activeElement?.matches('input,textarea,select'), phoneRow);
  if (instant = cloud.peek()) openUp();
  let r; try { r = await cloud.start(); } catch { r = 'offline'; }
  if (r === 'ok') { if (!instant) openUp(); return; }
@@ -176,11 +176,11 @@ const rows = (a, none) => a.length ? `<ul class="list">${a.map(row).join('')}</u
 const tel = n => String(n || '').replace(/[^\d+*#,]/g, '');
 const call = (label, n, blank) => tel(n) ? `<a class="btn full" href="tel:${esc(tel(n))}">${ic('phone')} ${label}: ${esc(n)}</a>` : blank ? `<button class="btn alt full" data-a="sheet" data-v="settings">${blank}</button>` : '';
 
-/* ---------- reminders: each phone picks its own, the times are shared ---------- */
-const REM = {remFeed:3, remWake:60, remAhead:10};
-const remSet = k => Number.isFinite(S()[k]) ? S()[k] : REM[k];
-const rem = () => { try { const r = JSON.parse(LS.get('mi-rem')); if (r) return r; } catch {} const m = myRole() === 'mama'; return {feed:m, night:false, wake:m}; };
-const remRow = () => { const r = rem(); let tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch {} return {r_feed:!!r.feed, r_night:!!r.night, r_wake:!!r.wake, tz}; };
+/* ---------- reminders: one setup, and both phones get them together ---------- */
+const REM = {remFeedOn:true, remFeed:3, remNight:false, remWakeOn:true, remWake:60, remAhead:10};
+const remSet = k => typeof S()[k] === typeof REM[k] ? S()[k] : REM[k];
+const remSay = (kind, v) => { const at = m => clock(new Date(2027, 0, 5, 13).getTime() + m * MIN); return kind === 'feed' ? `Example: she starts eating at ${at(0)}. Both phones buzz at ${at(v.remFeed * 60)}.` : `Example: she wakes up at ${at(0)}. Both phones buzz at ${at(v.remWake - v.remAhead)}.`; };
+const phoneRow = () => { let tz = null; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch {} return {who:myRole(), tz}; };
 const hoursText = h => `${Math.floor(h)}${h % 1 ? '½' : ''} hour${h > 1 ? 's' : ''}`;
 const minsText = m => m <= 90 ? `${m} min` : m % 60 && m % 60 !== 30 ? `${Math.floor(m / 60)} hr ${m % 60} min` : hoursText(m / 60);
 
@@ -576,17 +576,17 @@ const SH = {
  <h3>Who sees what</h3><p class="mute">You both see feeds, diapers, sleep, medicines, requests, hugs and notes, little moments, appointments, lists and the body part of check-ins. The app shows moods and private notes only to the person who wrote them. They aren’t scrambled, though: whoever manages the app’s database could look them up there.</p>
  <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button></form>`; },
  rem: () => {
-  const r = rem(), tick = (n, label) => `<label class="sw"><input type="checkbox" name="${n}" value="1"${r[n] ? ' checked' : ''}> ${label}</label>`;
-  const pickOne = (k, label, opts, say) => { const v = remSet(k), o = opts.includes(v) ? opts : [...opts, v].sort((a, b) => a - b); return `<label class="pickrow" for="f-${k}"><span>${label}</span><select id="f-${k}" name="${k}">${o.map(x => `<option value="${x}"${x === v ? ' selected' : ''}>${say(x)}</option>`).join('')}</select></label>`; };
-  const off = {off:'<p>Reminders come as alerts, and those aren’t on for this phone yet.</p><button class="btn full" type="button" data-a="alerts">Turn on alerts</button>', install:'<p>Reminders come as alerts. For those, first add this to your Home Screen: tap Share in Safari, then Add to Home Screen.</p>', blocked:'<p>Reminders come as alerts, and those are turned off for this app. You can allow them in your phone’s notification settings.</p>', none:'<p>This browser can’t show alerts, so reminders won’t arrive here.</p>'}[alertsAre] || '';
-  return `<form data-f="rem">${head('Reminders')}${off}<p class="mute">Each phone picks its own. The times are shared by both of you.${after() ? '' : ' They start once Isabella’s here.'}</p>
-  <h3>Feeds</h3>${tick('feed', 'Remind me about feeds')}${pickOne('remFeed', 'After the last one started', [1.5, 2, 2.5, 3, 3.5, 4, 5, 6], hoursText)}${tick('night', 'Overnight too')}<p class="mute">Overnight is 10 PM to 7 AM. Turn it on if the pediatrician wants her woken to eat.</p>
-  <h3>Wake windows</h3>${tick('wake', 'Remind me before her nap')}${pickOne('remWake', 'Wake window', [30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240], minsText)}${pickOne('remAhead', 'Heads-up', [0, 5, 10, 15, 20], m => m ? `${m} min before` : 'When it ends')}<p class="mute">Quiet from 10 PM to 7 AM. It counts from when you tap “She’s up”.</p>
-  <p class="mute">These are gentle reminders, not alarms. They can be a little late, and silent mode or a Focus can keep them quiet.</p>${foot('Save')}</form>`;
+  const v = Object.fromEntries(Object.keys(REM).map(k => [k, remSet(k)])), tick = (k, label) => `<label class="sw"><input type="checkbox" name="${k}" value="1"${v[k] ? ' checked' : ''}> ${label}</label>`;
+  const pickOne = (k, label, opts, say) => `<label class="pickrow" for="f-${k}"><span>${label}</span><select id="f-${k}" name="${k}">${(opts.includes(v[k]) ? opts : [...opts, v[k]].sort((a, b) => a - b)).map(x => `<option value="${x}"${x === v[k] ? ' selected' : ''}>${say(x)}</option>`).join('')}</select></label>`;
+  const off = {off:'<p>Alerts aren’t on for this phone yet, so reminders can’t reach it.</p><button class="btn full" type="button" data-a="alerts">Turn on alerts</button>', install:'<p>Reminders can’t reach this phone yet. First tap Share in Safari, then Add to Home Screen, and open the app from there.</p>', blocked:'<p>Alerts are turned off for this app, so reminders can’t reach this phone. You can allow them in your phone’s notification settings.</p>', none:'<p>This browser can’t show alerts, so reminders can’t reach it.</p>'}[alertsAre] || '';
+  return `<form data-f="rem">${head('Reminders')}${off}<p>You and ${esc(other())} get the same ones, at the same time.${after() ? '' : ' They start once Isabella’s here.'}</p>
+  <div class="rbox">${tick('remFeedOn', 'Time to eat again')}<div class="more">${pickOne('remFeed', 'Remind us after', [1.5, 2, 2.5, 3, 3.5, 4, 5, 6], hoursText)}<p id="ex-feed">${remSay('feed', v)}</p><p class="mute">Counts from the last feed either of you logged.</p>${tick('remNight', 'At night too, 10 PM to 7 AM')}<p class="mute">Turn this on if her doctor wants her woken to eat.</p></div></div>
+  <div class="rbox">${tick('remWakeOn', 'Wake window ending')}<div class="more">${pickOne('remWake', 'She can be awake for', [30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240], minsText)}${pickOne('remAhead', 'Remind us', [0, 5, 10, 15, 20], m => m ? `${m} min before` : 'When it’s over')}<p id="ex-wake">${remSay('wake', v)}</p><p class="mute">Counts from when one of you taps “She’s up”. Always quiet at night.</p></div></div>
+  <p class="mute">These aren’t alarms. Silent mode or a Focus can hide them.</p>${foot('Save for both of us')}</form>`;
  },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
- tourmenu: () => `<div class="in">${head('Practice mode')}${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${role() ? t.name : t.any || t.name}</button>`).join('')}<button class="btn alt full" data-a="play" data-v="after">Explore after birth</button><button class="btn alt full" data-a="play" data-v="before">Explore before birth</button></div>`,
+ tourmenu: () => `<div class="in">${head('Practice mode')}${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${role() ? t.name : t.any || t.name}</button>`).join('')}<button class="btn alt full" data-a="play" data-v="before">Explore before birth</button><button class="btn alt full" data-a="play" data-v="after">Explore after birth</button></div>`,
  tourend: k => { const ks = Object.keys(TOURS).filter(x => TOURS[x].role === TOURS[k].role), n = ks[ks.indexOf(k) + 1]; return `<div class="in">${head('That’s all there is to it')}<p>${TOURS[k].end}</p>${n ? `<button class="btn full" data-a="tour" data-v="${n}">Next: ${TOURS[n].name}</button>` : ''}<button class="btn ${n ? 'alt' : ''} full" data-a="leave">Go to my real app</button><button class="btn txt" data-a="play">Keep practicing on my own</button></div>`; },
  hello: () => `<div class="in">${head('Want a little tour?')}<p>It takes about a minute and uses made-up entries. You can do it later from Settings too.</p><button class="btn full" data-a="tour" data-v="${role() === 'partner' ? 'mate' : 'basics'}">Show me around</button><button class="btn txt" data-a="close">Not now</button></div>`,
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
@@ -659,11 +659,7 @@ const F = {
   await save(old ? a : `log/${ym(s)}/e/${newId()}`, {...(old || {by:role()}), k:'slp', t:s, end:e});
   if (now && !failed) await put('live/sleep', {s:null});
  },
- async rem(v){
-  const was = LS.get('mi-rem'); LS.set('mi-rem', JSON.stringify({feed:!!v.feed, night:!!v.night, wake:!!v.wake}));
-  if (!await cloud.remind()) { LS.set('mi-rem', was); return 'That didn’t save. Check the connection and try again.'; }
-  if (await patch('settings/main', {remFeed:+v.remFeed, remWake:+v.remWake, remAhead:+v.remAhead})) toast((v.feed || v.wake) && alertsAre !== 'on' ? 'Saved. Turn on alerts to get them' : 'Saved');
- },
+ async rem(v){ if (await patch('settings/main', {remFeedOn:!!v.remFeedOn, remNight:!!v.remNight, remWakeOn:!!v.remWakeOn, remFeed:+v.remFeed, remWake:+v.remWake, remAhead:+v.remAhead})) toast(`Saved for you and ${other()}`); },
  async needother(v){ await ask('other', v.text.trim()); },
  async item(v, a){ const [l, id] = a.split('/'), text = v.text.trim(); if (!text) return 'Write something first.'; await (id ? patch(`items/${id}`, {text}) : put(`items/${newId()}`, {own:1, l, text, done:false, t:Date.now()})); },
  async born(v){ const t = new Date(v.bt).getTime(); if (!t || t > Date.now() + MIN) return FUT; const first = !after(); if (await patch('settings/main', {phase:'after', birthT:t, birthType:v.type || null})) { if (first) { if (get('live/now')?.c) put('live/now', {c:null}); tab = 'today'; scrollTo(0, 0); toast('Welcome to the world, Isabella'); petals(); } render(); } },
@@ -777,7 +773,7 @@ const A = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
-document.addEventListener('change', e => { if (e.target.id === 'f-ph') { addFiles([...e.target.files]); e.target.value = ''; } if (e.target.name === 'look') look(e.target.value); });
+document.addEventListener('change', e => { if (e.target.id === 'f-ph') { addFiles([...e.target.files]); e.target.value = ''; } if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
  f.busy = true; b.disabled = true; const mineCur = cur, arg = cur?.arg || '', v = Object.fromEntries(new FormData(f)); let er; failed = '';
@@ -833,7 +829,7 @@ const TOURS = {
   {tab:'today', at:'#t-ci', x:'This part is about you. Check in asks how you’re feeling, and you can skip whatever you like.'},
   {tab:'today', at:'#t-feed', x:'Feed saves which side or a bottle, and when it was.'},
   {tab:'today', at:'#slp', x:'When Isabella dozes off, this button starts her nap. Tap it again when she wakes and it adds up the time.'},
-  {tab:'today', at:'#slp', x:'With alerts on, your phone can gently remind you when a feed or a nap is coming up. You can change that in Settings, under Reminders.'},
+  {tab:'today', at:'#slp', x:'You and Dad both get a gentle reminder when it’s time to eat or nap again. You can change them in Settings, under Reminders.'},
   {tab:'today', at:'#t-med', x:'Medicine keeps track of what you took and when, so nobody has to remember at 3am.'},
   {tab:'recovery', at:'#moodc', x:'Your moods show up here. The app keeps them to you unless you choose to share one.'},
   {tab:'journal', at:'#jr', x:'And this is for the sweet bits. Photos and videos you add show up for Dad too, and his for you.'}]},
@@ -843,7 +839,7 @@ const TOURS = {
   {tab:'today', at:'#help', x:'This list comes from her check-in, so you can help without asking.'},
   {tab:'today', at:'#love', x:'You can send her something sweet from here, any time.'},
   {tab:'today', at:'#t-dia', x:'You can log things for her too, like a diaper. She’ll see it on her phone.'},
-  {tab:'today', at:'#t-feed', x:'Your phone can remind you when a feed or a nap is coming up, so she can rest. Turn it on in Settings, under Reminders.'},
+  {tab:'today', at:'#t-feed', x:'You and Mom both get a gentle reminder when it’s time to eat or nap again. You can change them in Settings, under Reminders.'},
   {tab:'today', at:'#t-warn', x:'Learn this page now, before you need it. You may notice a sign before she does.'}]}
 };
 function startTour(k){ close(); seed(TOURS[k].phase, TOURS[k].role); tour = {k, i:0}; $('#toast').textContent = ''; showStep(); }

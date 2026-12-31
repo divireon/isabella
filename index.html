@@ -206,6 +206,12 @@ form:has(input[name=mid][value=new]:checked) .newmed{display:grid}
 .sw input{width:26px;height:26px;accent-color:var(--go);flex:none}
 .pickrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-radius:16px;background:var(--soft);padding:0 16px;font-weight:700}
 .pickrow select{-webkit-appearance:none;appearance:none;border:0;border-radius:8px;background:no-repeat right center/10px 5px conic-gradient(from -45deg at 50% 100%,currentColor 90deg,#0000 0);min-height:52px;padding:0 16px 0 8px;font-size:16px;font-weight:800;text-align:right;field-sizing:content;max-width:58%;cursor:pointer}
+.rbox{background:var(--soft);border-radius:20px;padding:10px 14px 14px;display:grid;gap:10px}
+.rbox>.sw{font-size:17px;font-weight:800}
+.rbox .more{display:grid;gap:10px}
+.rbox .pickrow{background:var(--card)}
+.rbox:has(>.sw input:not(:checked)){padding-bottom:10px}
+.rbox:has(>.sw input:not(:checked)) .more{display:none}
 .pickrow select option{background:var(--card);color:var(--ink);font-weight:400}
 .err{background:var(--deep);color:var(--ondeep);border-radius:14px;padding:10px 14px;font-weight:700}
 .err:empty{display:none}

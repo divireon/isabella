@@ -227,7 +227,7 @@ async function update(){
 }
 const subNow = async () => can ? (await reg)?.pushManager.getSubscription() : null;
 const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth, ...mine()}, {onConflict:'endpoint'}))).error; };
-let mine = () => ({}); // which reminders this phone wants
+let mine = () => ({}); // whose phone this is, and its time zone
 /* tells the server about this phone. False only if it should have worked and didn’t */
 let telling = Promise.resolve();
 const remind = () => telling = telling.then(async () => { try { const s = await subNow(); return !s || !uid || Notification.permission !== 'granted' || !await saveSub(s); } catch { return false; } });
