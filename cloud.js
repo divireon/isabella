@@ -129,7 +129,7 @@ async function start(){
  if (!known) return stop(failed ? 'offline' : 'notmember');
  ls.set('mi-uid', uid);
  if (!quick) { const c = ls.get('mi-cache'), b = ls.get('mi-box'); C = new Map(c?.uid === uid ? c.d : []); box = b?.uid === uid ? b.box : []; }
- ready = true; go(true); live(); quick ? again() : flush(); alertsRefresh(); return 'ok';
+ ready = true; go(true); live(); quick ? again() : flush(); remind(); return 'ok';
 }
 async function login(email, password){
  const {data, error} = await sb.auth.signInWithPassword({email, password}), id = data?.user?.id;
@@ -226,8 +226,11 @@ async function update(){
  location.reload();
 }
 const subNow = async () => can ? (await reg)?.pushManager.getSubscription() : null;
-const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth}, {onConflict:'endpoint'}))).error; };
-async function alertsRefresh(){ try { const s = await subNow(); if (s && Notification.permission === 'granted') await saveSub(s); } catch {} }
+const saveSub = async s => { const j = s.toJSON(); return (await timed(sb.from('push_subs').upsert({endpoint:s.endpoint, user_id:uid, p256dh:j.keys.p256dh, auth:j.keys.auth, ...mine()}, {onConflict:'endpoint'}))).error; };
+let mine = () => ({}); // which reminders this phone wants
+/* tells the server about this phone. False only if it should have worked and didn’t */
+let telling = Promise.resolve();
+const remind = () => telling = telling.then(async () => { try { const s = await subNow(); return !s || !uid || Notification.permission !== 'granted' || !await saveSub(s); } catch { return false; } });
 async function alerts(){ if (ios && !installed) return 'install'; if (!can) return 'none'; if (Notification.permission === 'denied') return 'blocked'; return Notification.permission === 'granted' && await subNow() ? 'on' : 'off'; }
 async function alertsOn(){
  if (await Notification.requestPermission() !== 'granted') return 'Alerts are blocked for this app. You can allow them in the phone’s settings.';
@@ -244,5 +247,5 @@ async function alertsOn(){
 async function calendar(body){ try { const {data, error} = await sb.functions.invoke('calendar', {body}); return error ? {error:'net'} : data; } catch { return {error:'net'}; } }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, media, keepMedia, stream, upload, bin, peek, start, login, logout, password, alerts, alertsOn, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, waiting:p => box.some(o => o.p === p), watch(a, b, c){ onChange = a; onDrop = b; idle = c; }};
+return {db, media, keepMedia, stream, upload, bin, peek, start, login, logout, password, alerts, alertsOn, remind, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, waiting:p => box.some(o => o.p === p), watch(a, b, c, d){ onChange = a; onDrop = b; idle = c; mine = d; }};
 })();
