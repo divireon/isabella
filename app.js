@@ -125,7 +125,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.4.0'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.4.1'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -586,7 +586,7 @@ const SH = {
  },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
- tourmenu: () => `<div class="in">${head('Practice mode')}<p>Try things with made-up entries. Nothing you do here is saved, and you can leave any time.</p>${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${t.name}</button><p class="mute" style="text-align:center;margin-top:-8px">${t.sub}</p>`).join('')}<h3>On your own</h3><button class="btn alt full" data-a="play" data-v="after">Explore after birth</button><button class="btn alt full" data-a="play" data-v="before">Explore before birth</button></div>`,
+ tourmenu: () => `<div class="in">${head('Practice mode')}${Object.entries(TOURS).filter(([, t]) => !role() || t.role === role()).map(([k, t]) => `<button class="btn ${LS.get('mi-t-' + k) ? 'alt' : ''} full" data-a="tour" data-v="${k}">${role() ? t.name : t.any || t.name}</button>`).join('')}<button class="btn alt full" data-a="play" data-v="after">Explore after birth</button><button class="btn alt full" data-a="play" data-v="before">Explore before birth</button></div>`,
  tourend: k => { const ks = Object.keys(TOURS).filter(x => TOURS[x].role === TOURS[k].role), n = ks[ks.indexOf(k) + 1]; return `<div class="in">${head('That’s all there is to it')}<p>${TOURS[k].end}</p>${n ? `<button class="btn full" data-a="tour" data-v="${n}">Next: ${TOURS[n].name}</button>` : ''}<button class="btn ${n ? 'alt' : ''} full" data-a="leave">Go to my real app</button><button class="btn txt" data-a="play">Keep practicing on my own</button></div>`; },
  hello: () => `<div class="in">${head('Want a little tour?')}<p>It takes about a minute and uses made-up entries. You can do it later from Settings too.</p><button class="btn full" data-a="tour" data-v="${role() === 'partner' ? 'mate' : 'basics'}">Show me around</button><button class="btn txt" data-a="close">Not now</button></div>`,
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
@@ -817,19 +817,19 @@ function sides(){
 const demoCon = c => DM.set('live/now', {c}); // the timer tour shows a contraction running, then finished
 const demoNeed = s => { const p = [...DM.keys()].find(k => k.endsWith('/e/n1')); DM.set(p, {...DM.get(p), s}); };
 const TOURS = {
- basics:{role:'mama', phase:'before', name:'The basics', sub:'About a minute', end:'You know the important part now. The rest can wait until you need it.', s:[
+ basics:{role:'mama', phase:'before', name:'The basics', end:'You know the important part now. The rest can wait until you need it.', s:[
   {tab:'today', x:'Hi! I’ll show you around, one thing at a time. You don’t have to do anything but tap Next.'},
   {tab:'today', at:'#fromdad', x:'When Dad sends you a hug or a note, it shows up here. “Love it” sends some back.'},
   {tab:'today', at:'#needs', x:'When you need something, one tap here asks Dad. It goes straight to his phone.'},
   {tab:'today', at:'#t-warn', x:'If something ever feels wrong, this button shows you when to call. It’s on your Today page.'},
   {tab:'signs', x:'This is the page it opens. Calls are one tap from here, and you never need to be sure before you call.'},
   {tab:'today', at:'nav', x:'These four buttons take you around. Today always brings you home.'}]},
- labor:{role:'mama', phase:'before', name:'When labor starts', sub:'The timer, in 4 small steps', end:'Start, stop, and it does the counting. Dad can run it for you too.', s:[
+ labor:{role:'mama', phase:'before', name:'When labor starts', end:'Start, stop, and it does the counting. Dad can run it for you too.', s:[
   {tab:'timer', at:'#t-con', x:'When you feel a contraction start, you’ll tap this big circle.', show:() => demoCon(null)},
   {tab:'timer', at:'#t-con', x:'It counts while you breathe, like this. When it ends, you’ll tap it again.', show:() => demoCon(Date.now() - 24000)},
   {tab:'timer', at:'.stats', x:'It works out how long they last and how far apart they are. No math for you.', show:() => demoCon(null)},
   {tab:'timer', at:'#when', x:'Your own provider’s instructions go here. You can add their phone numbers in Settings.'}]},
- home:{role:'mama', phase:'after', name:'After Isabella arrives', sub:'Checking in, feeds and medicine', end:'If you skip a day, or a week, nothing happens. It’s here to help you, not to grade you.', s:[
+ home:{role:'mama', phase:'after', name:'After Isabella arrives', end:'If you skip a day, or a week, nothing happens. It’s here to help you, not to grade you.', s:[
   {tab:'today', at:'#t-ci', x:'This part is about you. Check in asks how you’re feeling, and you can skip whatever you like.'},
   {tab:'today', at:'#t-feed', x:'Feed saves which side or a bottle, and when it was.'},
   {tab:'today', at:'#slp', x:'When Isabella dozes off, this button starts her nap. Tap it again when she wakes and it adds up the time.'},
@@ -837,7 +837,7 @@ const TOURS = {
   {tab:'today', at:'#t-med', x:'Medicine keeps track of what you took and when, so nobody has to remember at 3am.'},
   {tab:'recovery', at:'#moodc', x:'Your moods show up here. The app keeps them to you unless you choose to share one.'},
   {tab:'journal', at:'#jr', x:'And this is for the sweet bits. Photos and videos you add show up for Dad too, and his for you.'}]},
- mate:{role:'partner', phase:'after', name:'How to help her', sub:'About a minute', end:'Turn on alerts so your phone buzzes when she asks. Alerts can be late, so for anything urgent she should still call.', s:[
+ mate:{role:'partner', phase:'after', name:'Show me around', any:'Show Dad around', end:'Turn on alerts so your phone buzzes when she asks. Alerts can be late, so for anything urgent she should still call.', s:[
   {tab:'today', at:'#reqs', x:'When she asks for something, it lands here. “On it” lets her know you saw it.', show:() => demoNeed(0)},
   {tab:'today', at:'#reqs', x:'Once she has it, “Done” clears it from your list.', show:() => demoNeed(1)},
   {tab:'today', at:'#help', x:'This list comes from her check-in, so you can help without asking.'},
