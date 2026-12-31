@@ -79,14 +79,14 @@ async function flush(){
   const o = box[0], r = await send(o); if (r === 'later') break;
   box.shift(); ls.set('mi-box', box.length ? {uid, box} : null);
   if (early.has(o)) { early.get(o)(r); early.delete(o); } // whoever tapped it is still waiting and takes it from here
-  else if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || ((o.d?.k === 'note' || (o.kind === 'set' && o.d && o.p.startsWith('journal/') && !o.d.ed && o.at - o.d.t < 36e5)) && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
+  else if (r === 'no') lost++; else if ((o.d?.k === 'need' && o.d.s < 2 && Date.now() - o.at < 6e5) || (o.d?.k === 'note' && Date.now() - o.at < 6048e5)) notify(o.p); // a late request is stale, a late hug isn’t
  } } finally { flushing = false; early.forEach(r => r('later')); early.clear(); onChange(); }
  if (lost) onDrop(lost);
 }
 const again = async () => { if (!uid || !ready) return; await flush(); await reload(); };
 addEventListener('online', again);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
-setInterval(() => { sweep(); if (box.length) flush(); else if (uid && subs.some(s => !loaded.has(s.pre))) reload(); }, 12000);
+setInterval(() => { if (box.length) flush(); else if (uid && subs.some(s => !loaded.has(s.pre))) reload(); }, 12000);
 
 const doc = p => ({
  async get(){
@@ -139,70 +139,12 @@ async function login(email, password){
 async function password(p){ const {error} = await sb.auth.updateUser({password:p}); return error ? error.message : ''; }
 async function logout(){
  try { const s = await subNow(); if (s) { await timed(sb.from('push_subs').delete().eq('endpoint', s.endpoint)); await s.unsubscribe(); } } catch {}
- try { await caches.delete(SHELF); } catch {}
  await sb.auth.signOut({scope:'local'});
  for (const k of ['mi-cache', 'mi-box', 'mi-uid', 'mi-member', 'mi-role', 'mi-kicks', 'mi-note']) ls.set(k, null);
  location.reload();
 }
 
-/* ---- photos and videos: kept in private storage, with a copy of what was seen on this phone ---- */
-const STORE = URL_ + '/storage/v1', PART = 6291456, SHELF = 'mi-media', shelfKey = p => `${location.origin}/moments/${p}`;
-async function keepMedia(p, blob){ try { const c = await caches.open(SHELF); await c.put(shelfKey(p), new Response(blob)); const k = await c.keys(); for (const x of k.slice(0, Math.max(0, k.length - 400))) await c.delete(x); } catch {} }
-async function media(p){
- try { const r = await (await caches.open(SHELF)).match(shelfKey(p)); if (r) return await r.blob(); } catch {}
- if (!ready && !await begun) return null;
- try { const {data, error} = await sb.storage.from('moments').download(p); if (error) return null; keepMedia(p, data); return data; } catch { return null; }
-}
-async function stream(p){ try { return (await sb.storage.from('moments').createSignedUrl(p, 21600)).data?.signedUrl || ''; } catch { return ''; } }
-/* one request that reports progress, and gives up only when nothing has moved for a while */
-const hit = (method, url, headers, body, tell, signal) => new Promise((yes, no) => {
- const x = new XMLHttpRequest(); let t; const still = () => { clearTimeout(t); t = setTimeout(() => x.abort(), 45000); }, end = f => { clearTimeout(t); signal.removeEventListener('abort', stop); f(); }, stop = () => x.abort();
- x.open(method, url); for (const k in headers) x.setRequestHeader(k, headers[k]);
- x.upload.onprogress = e => { still(); tell?.(e.loaded); }; x.onload = () => end(() => yes(x)); x.onerror = x.onabort = () => end(() => no({net:1}));
- signal.addEventListener('abort', stop); still(); x.send(body);
-});
-const b64 = s => btoa(unescape(encodeURIComponent(s)));
-/* Small files go in one piece. Bigger ones go in parts, so a dropped connection carries on where it stopped. mem remembers the place. */
-async function upload(p, blob, type, tell, signal, mem){
- for (let tries = 0;;) {
-  try {
-   const {data} = await sb.auth.getSession(); if (!data?.session) throw {net:1};
-   const h = {authorization:`Bearer ${data.session.access_token}`, apikey:KEY}, tus = {...h, 'tus-resumable':'1.0.0'}; let r;
-   if (blob.size <= PART) r = await hit('POST', `${STORE}/object/moments/${p}`, {...h, 'content-type':type, 'cache-control':'max-age=31536000'}, blob, tell, signal);
-   else if (!mem.to) {
-    r = await hit('POST', `${STORE}/upload/resumable`, {...tus, 'upload-length':String(blob.size), 'upload-metadata':`bucketName ${b64('moments')},objectName ${b64(p)},contentType ${b64(type)},cacheControl ${b64('31536000')}`}, null, null, signal);
-    if (r.status === 201) { mem.to = STORE + '/upload/resumable/' + r.getResponseHeader('location').split('/upload/resumable/').pop(); mem.at = 0; continue; }
-   } else {
-    if (mem.lost) { r = await hit('HEAD', mem.to, tus, null, null, signal); if (r.status === 200) { mem.at = +r.getResponseHeader('upload-offset'); mem.lost = false; } }
-    if (!mem.lost) {
-     if (mem.at >= blob.size) return;
-     r = await hit('PATCH', mem.to, {...tus, 'content-type':'application/offset+octet-stream', 'upload-offset':String(mem.at)}, blob.slice(mem.at, mem.at + PART), n => tell?.(mem.at + n), signal);
-     if (r.status === 204) { mem.at = +r.getResponseHeader('upload-offset'); tries = 0; if (mem.at >= blob.size) return; continue; }
-    }
-    if ([404, 410].includes(r.status)) mem.to = ''; // that upload has expired, so begin again
-   }
-   if (r.status === 200 && blob.size <= PART) return;
-   const why = r.responseText || '';
-   if (/already exists|Duplicate/i.test(why)) return; // it did arrive, only the answer got lost
-   if (r.status === 402) throw {full:1}; if (r.status === 413 || /"413"|maximum allowed size/i.test(why)) throw {big:1};
-   if (r.status === 403 || r.status === 415 || /"40[13]"|"415"/.test(why)) throw {no:1};
-   throw {net:1};
-  } catch (e) {
-   if (signal.aborted) throw {stop:1}; if (!e?.net || ++tries > 5) throw e; mem.lost = true;
-   await new Promise(r => setTimeout(r, Math.min(1000 * 2 ** (tries - 1), 10000))); if (signal.aborted) throw {stop:1};
-  }
- }
-}
-/* Files to delete later: leaves time for Undo, and tidies up after a share that never finished. */
-const gone = () => ls.get('mi-gone') || [], bin = {out:ps => { const l = gone().filter(x => !ps.includes(x.p)); ls.set('mi-gone', l.length ? l : null); }, add:(ps, wait) => ls.set('mi-gone', [...gone().filter(x => !ps.includes(x.p)), ...ps.map(p => ({p, at:Date.now() + wait}))])};
-let sweeping = false;
-async function sweep(){
- if (!ready || sweeping || navigator.onLine === false || !loaded.has('journal')) return; const due = gone().filter(x => x.at < Date.now()).map(x => x.p); if (!due.length) return; sweeping = true;
- try {
-  const now = JSON.stringify(kids('journal')), used = due.filter(p => now.includes(`"${p}"`)), ps = due.filter(p => !used.includes(p)); bin.out(used); // never delete something still on show
-  if (ps.length) { const {error} = await sb.storage.from('moments').remove(ps); if (!error) { bin.out(ps); const c = await caches.open(SHELF); for (const p of ps) await c.delete(shelfKey(p)); } }
- } catch {} finally { sweeping = false; }
-}
+try { caches.delete('mi-media').catch(() => {}); } catch {} // copies the old photo journal kept on this phone
 
 /* ---- phone alerts ---- */
 const can = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -247,5 +189,5 @@ async function alertsOn(){
 async function calendar(body){ try { const {data, error} = await sb.functions.invoke('calendar', {body}); return error ? {error:'net'} : data; } catch { return {error:'net'}; } }
 async function notify(path){ if (box.some(o => o.p === path)) return {waiting:true}; try { const {data, error} = await sb.functions.invoke('notify', {body:{path}}); return error ? {sent:0} : data; } catch { return {sent:0}; } }
 
-return {db, media, keepMedia, stream, upload, bin, peek, start, login, logout, password, alerts, alertsOn, remind, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, waiting:p => box.some(o => o.p === p), watch(a, b, c, d){ onChange = a; onDrop = b; idle = c; mine = d; }};
+return {db, peek, start, login, logout, password, alerts, alertsOn, remind, notify, calendar, latest, update, uid:() => uid, pending:() => box.length - early.size, waiting:p => box.some(o => o.p === p), watch(a, b, c, d){ onChange = a; onDrop = b; idle = c; mine = d; }};
 })();

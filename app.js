@@ -28,13 +28,12 @@ const LS = { get(k){ try { return localStorage.getItem(k); } catch { return this
 
 const P = {
  home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z', timer:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M9 2h6', list:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
- book:'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M12 7.5c-1.500-1.500-3.500 0-2 1.700l2 1.800 2-1.800c1.500-1.700-.5-3.200-2-1.700z',
  heart:'M12 20S4 15 4 9a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11z', bottle:'M9 9h6l1 3v8a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1v-8zM9.500 9V6h5v3M11 6V4a1 1 0 0 1 2 0v2M8 15h4',
  diaper:'M3 7h18v4c-4 0-6 3-6.500 7h-5C9 14 7 11 3 11zM3 9.500h4M17 9.500h4', pill:'M10.500 20a4.900 4.900 0 0 1-6.900-6.900l6.500-6.500a4.900 4.900 0 0 1 6.900 6.900zM7 10l7 7', gear:'M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.4 6L17.54 4.16L19.84 6.46L18 8.6L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18 15.4L19.84 17.54L17.54 19.84L15.4 18L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.6 18L6.46 19.84L4.16 17.54L6 15.4L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6 8.6L4.16 6.46L6.46 4.16L8.6 6zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', star:'M12 2.4L14.53 8.52L21.13 9.03L16.09 13.33L17.64 19.77L12 16.3L6.36 19.77L7.91 13.33L2.87 9.03L9.47 8.52z',
  alert:'M12 4l9 16H3zM12 10v4M12 17h.01', x:'M6 6l12 12M18 6L6 18', check:'M5 13l4 4L19 7', phone:'M6 3h4l1 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 1v4a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z',
  water:'M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z', snack:'M12 8c-3-3-8-1-8 4s4 9 6 9c1 0 1-.5 2-.5s1 .5 2 .5c2 0 6-4 6-9s-5-7-8-4zM12 8c0-3 1-5 3-5', nap:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z', pause:'M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2.500 2.500 0 0 1 0 5h-2M8 3v2M12 3v2', hug:'M12 21s-8-5-8-11a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 6-8 11-8 11zM9 12c1 2 5 2 6 0', plus:'M12 5v14M5 12h14',
  bell:'M6 16v-6a6 6 0 0 1 12 0v6l2 2H4zM10 21h4',
- cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', play:'M8 5l11 7-11 7z', photo:'M5 5h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
+ cal:'M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3.500V7M16 3.500V7', next:'M9.500 5.500L16 12l-6.500 6.500', prev:'M14.500 5.500L8 12l6.500 6.500', copy:'M9 9h10v11H9zM15 9V4H5v11h4', pin:'M12 21s7-6.500 7-11.500a7 7 0 0 0-14 0C5 14.500 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', pen:'M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM13.500 7l3.500 3.500', sun:'M12 16.500a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const face = m => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500"/><path d="M9 10h.01M15 10h.01" stroke-width="2.600"/><path d="${['M8 17c2-3 6-3 8 0','M8.500 16.300c2-1.500 5-1.500 7 0','M8.500 15.500h7','M8.500 14.800c2 1.800 5 1.800 7 0','M8 14c1 4.500 7 4.500 8 0z'][m]}"/></svg>`;
@@ -58,7 +57,7 @@ const R = new Map(), DM = new Map();
 let db = null, uid = null, state = 'loading', late = false, tab = 'today', demo = null, tour = null;
 let daysShown = 2, seg = null, from = null, busyNeeds = new Set();
 const ok = new Set(), months = new Set(), queue = {};
-for (const k of ['mi-kicks', 'mi-rem']) LS.set(k, null); // left over from the old kick counter, and from when each phone had its own reminders
+for (const k of ['mi-kicks', 'mi-rem', 'mi-gone']) LS.set(k, null); // left over from the kick counter, from when each phone had its own reminders, and from the photo journal
 const D = () => demo ? DM : R;
 const my = () => `data/users/${uid}/private`, me = () => demo ? `data/users/demo-${demo.role}/private` : my();
 const get = p => D().get(p);
@@ -74,11 +73,30 @@ const notes = () => all('notes').filter(e => e.t && LOVE[e.what]).sort((a, b) =>
 const asleep = () => get('live/sleep')?.s || 0;
 /* time asleep between two moments; overlapping entries only count once */
 const slept = (a, b) => { let n = 0, to = a; const s = asleep(); for (const [x, y] of [...log('slp').map(e => [e.t, e.end]), ...(s ? [[s, Date.now()]] : [])].sort((p, q) => p[0] - q[0])) { const f = Math.max(x, to), u = Math.min(y, b); if (u > f) { n += u - f; to = u; } } return n; };
-/* appointments, read from the family's Apple calendar by the server */
+/* appointments: added here by either of you, plus any from a connected Apple calendar, which the server reads */
 const cal = () => get('live/cal') || {};
 const midnight = d => new Date(d + 'T00:00').getTime();
-const appts = () => (cal().ev || []).map(e => { const s = e.d ? midnight(e.d) : e.t || new Date(e.w).getTime(); return {...e, s, end:e.d ? (e.de ? midnight(e.de) : s + DAY) : s + Math.max(e.m || 0, 30) * MIN}; }).filter(e => e.s && e.end > Date.now()).sort((a, b) => a.s - b.s);
-const apptWhen = e => { const k = dkey(e.s), x = new Date(); x.setDate(x.getDate() + 1); const day = k === dkey(Date.now()) ? 'Today' : k === dkey(x) ? 'Tomorrow' : new Date(e.s).toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}); return e.d ? day : `${day} at ${clock(e.s)}`; };
+const apple = () => (cal().ev || []).map((e, i) => { const s = e.d ? midnight(e.d) : e.t || new Date(e.w).getTime(); return {...e, s, end:e.d ? (e.de ? midnight(e.de) : s + DAY) : s + Math.max(e.m || 0, 30) * MIN, _p:`cal/${i}`}; }).filter(e => e.s);
+const visits = () => [...all('appts').filter(e => e.t).map(e => ({...e, s:e.t, end:e.t + HR})), ...apple()].sort((a, b) => a.s - b.s);
+const coming = () => visits().filter(e => e.end > Date.now());
+const onDay = (e, k) => e.d ? k === e.d || (k > e.d && k < (e.de || '')) : dkey(e.s) === k;
+const dayLong = t => new Date(t).toLocaleDateString([], {weekday:'long', month:'long', day:'numeric', ...(Math.abs(t - Date.now()) > 300 * DAY && {year:'numeric'})});
+const dayNear = t => { const k = dkey(t), x = new Date(); x.setDate(x.getDate() + 1); return k === dkey(Date.now()) ? 'Today' : k === dkey(x) ? 'Tomorrow' : dayLong(t); };
+const apptWhen = e => e.d ? dayNear(e.s) : `${dayNear(e.s)} at ${clock(e.s)}`;
+const forWho = e => e.who === 'mama' ? mama() : e.who === 'isabella' ? 'Isabella' : '';
+const QUICK = () => after() ? [['Pediatrician','isabella'],['Checkup','mama'],['Lactation visit','mama']] : [['Checkup','mama'],['Ultrasound','mama'],['Pediatrician','isabella']];
+/* its reminder: how long before, and the moment both phones buzz. If that has already gone by, the next shorter notice is used */
+const LEADS = [[0,'No reminder'],[60,'1 hour before'],[120,'2 hours before'],[1440,'1 day before'],[2880,'2 days before'],[10080,'1 week before']], LEAD = 1440;
+const leadName = m => LEADS.find(x => x[0] === m)?.[1] || '1 day before';
+const before = (t, m) => { if (m < 1440) return t - m * MIN; const d = new Date(t); d.setDate(d.getDate() - m / 1440); return d.getTime(); };
+const buzz = (t, m) => { const l = LEADS.map(x => x[0]).filter(x => x && x <= m).reverse().find(x => before(t, x) > Date.now()); return l ? {m:l, at:before(t, l)} : null; };
+const buzzAt = (t, m, old) => old && old.t === t && old.rem === m ? old.ra || 0 : buzz(t, m)?.at || 0; // fixing a typo never sets it off twice
+function buzzSay(t, m, old){
+ if (!m) return 'No reminder for this one.'; if (!t) return `Both phones get a reminder ${leadName(m)}.`; if (t < Date.now()) return 'That time has already passed, so there’s no reminder.';
+ const at = buzzAt(t, m, old); if (!at) return 'It’s too soon for a reminder.'; if (at <= Date.now()) return 'Its reminder has already gone out.';
+ const got = LEADS.find(x => x[0] && before(t, x[0]) === at)?.[0] || m;
+ return `Both phones buzz ${dayNear(at).replace(/^To/, 'to')} at ${clock(at)}.${got < m ? ` That’s ${leadName(got)}, because ${leadName(m)} has already passed.` : ''}`;
+}
 let calTry = 0;
 function freshCal(){ const n = Date.now(); if (demo || !db || document.hidden || navigator.onLine === false || !cal().on || n - cal().at < 15 * MIN || n - calTry < 5 * MIN) return; calTry = n; cloud.calendar({action:'refresh'}); }
 const CALERR = {link:'That isn’t an Apple calendar link. It should start with webcal:// and have icloud.com in it.', gone:'Apple says that calendar isn’t public. Check that Public Calendar is on, then copy the link again.', big:'That calendar is too big. Try one with only appointments in it.', busy:'Apple’s calendar isn’t answering right now. Try again in a minute.'};
@@ -113,7 +131,7 @@ function sub(ref, pre, one){
    for (const k of [...R.keys()]) if (k.startsWith(pre + '/') && k.split('/').length === n) R.delete(k);
    for (const d of s.docs) R.set(`${pre}/${d.id}`, d.data());
    if (!demo && ok.has(pre)) for (const c of s.docChanges()) {
-    const e = c.type === 'added' && c.doc.data(); if (e && pre === 'journal' && e.u !== uid && Date.now() - e.t < DAY) toast(`${who(e.by)} added a little moment`);
+    const e = c.type === 'added' && c.doc.data(); if (e && pre === 'appts' && e.u !== uid && Date.now() - e.c < DAY) toast(`${who(e.by)} added an appointment`);
     if (!e || e.s !== 0) continue;
     if (e.k === 'need' && e.by === 'mama' && role() === 'partner') toast(`${mama()} asked for: ${needText(e)}`);
     if (e.k === 'note' && role() === 'mama') toast(loveSays(e));
@@ -125,7 +143,7 @@ function sub(ref, pre, one){
 }
 function watchMonth(m){ if (months.has(m)) return; months.add(m); sub(db.collection(`log/${m}/e`), `log/${m}/e`); }
 const cloud = window.cloud;
-const VERSION = '3.5.1'; // keep in step with version.json and NAME in sw.js
+const VERSION = '3.6.0'; // keep in step with version.json and NAME in sw.js
 let newest = '';
 const isNewer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 let alertsAre = '';
@@ -133,7 +151,7 @@ const checkAlerts = async () => { if (cloud) { alertsAre = await cloud.alerts().
 let instant = false, lateT, signing = false;
 async function connect(){
  if (!cloud) { state = 'offline'; return render(); }
- cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !up && !dlg.open && !viewer.open && !document.activeElement?.matches('input,textarea,select'), phoneRow);
+ cloud.watch(soon, n => toast(`${n} change${n > 1 ? 's' : ''} made offline couldn’t be saved.`), () => !demo && !dlg.open && !document.activeElement?.matches('input,textarea,select'), phoneRow);
  if (instant = cloud.peek()) openUp();
  let r; try { r = await cloud.start(); } catch { r = 'offline'; }
  if (r === 'ok') { if (!instant) openUp(); return; }
@@ -148,7 +166,7 @@ function openUp(){
  sub(db.doc('live/sleep'), 'live/sleep', true);
  sub(db.doc('live/cal'), 'live/cal', true);
  sub(db.doc(my()), my(), true);
- for (const n of ['items', 'meds', 'notes', 'journal', my() + '/moods']) sub(db.collection(n), n);
+ for (const n of ['items', 'meds', 'notes', 'appts', my() + '/moods']) sub(db.collection(n), n);
  watchMonth(ym(Date.now())); watchMonth(prevYm(ym(Date.now())));
  render();
 }
@@ -200,18 +218,19 @@ function quick(){
  <button class="tile" id="t-dia" data-a="sheet" data-v="dia">${ic('diaper')}Diaper${t(last('dia'))}</button>
  <button class="tile" id="t-med" data-a="sheet" data-v="med">${ic('pill')}Medicine${t(last('med'))}</button></div>${sleepRow()}</section>`;
 }
-const apptRow = (e, map) => `<li><div class="g"><b>${esc(e.n)}</b><small>${esc(apptWhen(e))}${e.l ? `<br>${map ? `<a href="https://maps.apple.com/?q=${encodeURIComponent(e.l)}" target="_blank" rel="noopener">${esc(e.l)}</a>` : esc(e.l.split(', ')[0])}` : ''}</small></div></li>`;
+const vrow = (e, day) => `<li><button class="vrow" data-a="sheet" data-v="visit" data-arg="${esc(e._p)}"><i class="vd ${e.who || ''}"></i><span class="g"><b>${esc(e.n)}</b><small>${esc([day ? (e.d ? 'All day' : clock(e.s)) : apptWhen(e), forWho(e)].filter(Boolean).join(' · '))}${e.l ? `<br>${esc(e.l.split(', ')[0])}` : ''}</small></span>${ic('next')}</button></li>`;
 function apptCard(){
- const c = cal(); if (!c.on) return ''; const l = appts();
- return `<section class="card wide" id="appts"><h2>Appointments</h2>${l.length ? `<ul class="list">${l.slice(0, 2).map(e => apptRow(e)).join('')}</ul>` : '<p class="mute">Nothing coming up on the calendar.</p>'}${c.bad ? '<p class="mute">The calendar can’t be read right now, so this may be out of date. You can reconnect it in Settings.</p>' : ''}<div class="row">${l.length ? '<button class="btn alt" style="flex:1" data-a="sheet" data-v="appts">See them all</button>' : ''}<button class="btn alt" style="flex:1" data-a="asks">${after() ? 'Our questions' : 'Birth plan questions'}</button></div></section>`;
+ const l = coming(); if (!l.length) return '';
+ return `<section class="card wide" id="appts"><h2>Appointments</h2><ul class="list">${l.slice(0, 2).map(e => vrow(e)).join('')}</ul><button class="btn alt full" data-a="tab" data-v="calendar">Open calendar</button></section>`;
 }
 function sleepRow(){
  const s = asleep(), woke = Math.max(0, ...log('slp').map(e => e.end)), up = Date.now() - woke < DAY / 2;
  return `<div class="slp${s ? ' on' : ''}" id="slp">${ic(s ? 'nap' : 'sun')}<div class="g"><b>${s ? 'Isabella’s asleep' : up ? 'Isabella’s awake' : 'Isabella’s sleep'}</b><small>${s ? `<span data-len="${s}"></span>, since ${esc(clock(s))}` : up ? `For <span data-len="${woke}"></span>` : 'Tap when she dozes off'}</small></div><button class="btn" data-a="slp">${s ? 'She’s up' : 'Fell asleep'}</button></div>`;
 }
 /* hugs and notes: Dad sends them, Mom finds them at the top of Today */
+const dadsNew = () => notes().filter(e => Date.now() - e.t < (e.s ? 1 : 7) * DAY).slice(0, 3);
 function fromDad(){
- const l = notes().filter(e => Date.now() - e.t < (e.s ? 1 : 7) * DAY).slice(0, 3);
+ const l = dadsNew();
  return l.length ? `<section class="card rose wide" id="fromdad"><h2>From ${esc(mate())}</h2><ul class="list">${l.map(e => `<li><div class="g"><p class="${e.what === 'text' ? 'entry' : 'script'}">${esc(e.what === 'text' ? e.text : e.what === 'hug' ? 'A great big hug' : 'I love you')}</p><small>${e.s ? 'You sent love back · ' : ''}<span data-ago="${e.t}"></span></small></div>${e.s ? `<span class="loved" data-v="${esc(e._p)}">${ic('heart')}</span>` : `<button class="btn" data-a="love" data-v="${esc(e._p)}">${ic('heart')} Love it</button>`}</li>`).join('')}</ul></section>` : '';
 }
 function loveCard(){
@@ -231,12 +250,12 @@ function today(){
   return hero(hello(mama()), 'One thing at a time. You’re doing beautifully.') + `<main>${fromDad()}${alertCard()}
   <section class="card wide" id="lists"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section>
   ${needsCard()}${apptCard()}
-  <section class="card soft wide"><h2>When Isabella arrives</h2><p>Tap here and the app changes to feeds, diapers and your recovery. No rush at all, and either of you can do it.</p><button class="btn full" id="t-born" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section></main>`;
+  <section class="card soft wide"><h2>When Isabella arrives</h2><p>Tap here and the app changes to feeds, diapers and your recovery. No rush at all, and either of you can do it.</p><button class="btn full" id="t-born" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>${kept()}</main>`;
  }
  const ci = log('in').find(e => e.by === 'mama' && dkey(e.t) === dkey(Date.now()));
  return hero(hello(mama()), 'Isabella has you. This is where you get looked after.') + `<main>${fromDad()}
  <section class="card wide" id="ci"><h2>How are you doing?</h2>${ci ? `<p>You checked in at ${esc(clock(ci.t))}. That’s plenty for today.</p><button class="btn alt full" data-a="sheet" data-v="checkin">Check in again</button>` : `<p class="mute">About ten seconds. Skip anything you like.</p><button class="btn full" id="t-ci" data-a="sheet" data-v="checkin">${ic('heart')} Check in</button>`}</section>
- ${heavy()}${quick()}${needsCard()}${apptCard()}${alertCard()}${recent()}</main>`;
+ ${heavy()}${quick()}${needsCard()}${apptCard()}${alertCard()}${recent()}${kept()}</main>`;
 }
 function alertCard(){
  if (demo || !alertsAre || ['on', 'none'].includes(alertsAre) || LS.get('mi-noalerts')) return '';
@@ -260,7 +279,7 @@ function partnerToday(){
  <section class="card rose wide" id="reqs"><h2>${esc(mama())} is asking for</h2>${open.length ? `<ul class="list">${open.map(e => `<li><div class="g"><b>${esc(needText(e))}</b><small data-ago="${e.t}"></small></div>${e.s ? '' : `<button class="btn alt" data-a="needgo" data-v="${esc(e._p)}">On it</button>`}<button class="btn" data-a="needdone" data-v="${esc(e._p)}">Done</button></li>`).join('')}</ul>` : '<p>Nothing right now.</p>'}</section>
  ${t.length ? `<section class="card wide" id="help"><h2>What she needs today</h2><ul class="steps">${t.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="mute">From her check-in <span data-ago="${ci.t}"></span>.</p></section>` : ''}
  ${loveCard()}${apptCard()}
- ${a ? quick() + recent() : `<section class="card wide"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}</main>`;
+ ${a ? quick() + recent() : `<section class="card wide"><h2>Getting ready</h2>${nextUp()}<button class="btn alt full" data-a="tab" data-v="lists">Bag, to-dos and birth plan</button></section><section class="card soft wide"><h2>When Isabella arrives</h2><button class="btn full" data-a="sheet" data-v="born">${ic('heart')} Isabella’s here</button></section>`}${kept()}</main>`;
 }
 
 function timer(){
@@ -319,22 +338,27 @@ function recovery(){
  <section class="card"><h2>Past check-ins</h2>${rows(log('in').slice(0, 7), 'None yet.')}</section></main>`;
 }
 
+/* older written notes, at the end of Today. The newest ones already show higher up */
 let keptShown = 3;
 function kept(){
- const l = notes().filter(e => e.what === 'text');
+ const top = role() === 'partner' ? notes().slice(0, 1).filter(e => Date.now() - e.t < 2 * DAY) : dadsNew(), l = notes().filter(e => e.what === 'text' && !top.some(x => x._p === e._p));
  return l.length ? `<section class="card wide" id="kept"><h2>${role() === 'partner' ? `Your notes to ${esc(mama())}` : `Notes from ${esc(mate())}`}</h2><ul class="list">${l.slice(0, keptShown).map(noteRow).join('')}</ul>${l.length > keptShown ? '<button class="btn alt full" data-a="morenotes">Show older notes</button>' : ''}</section>` : '';
 }
-let momentsShown = 12;
-const files = e => (e.m || []).flatMap(x => [x.f, x.p]).filter(Boolean), other = () => role() === 'mama' ? mate() : mama();
-const mineToo = e => demo ? e.by === role() : e.u === uid;
-function grid(e){
- const m = e.m || [], n = m.length; if (!n) return '';
- return `<div class="grid g${Math.min(n, 4)}">${m.slice(0, 4).map((x, i) => `<button class="ph" data-a="view" data-v="${esc(e._p)}" data-arg="${i}" aria-label="Open ${x.v ? 'video' : 'photo'} ${i + 1} of ${n}"${n === 1 ? ` style="aspect-ratio:${Math.min(1.6, Math.max(.8, (+x.w || 1) / (+x.h || 1))).toFixed(3)}"` : ''}><img alt="" data-ph="${esc(x.p || '')}">${i === 3 && n > 4 ? `<b>+${n - 4}</b>` : x.v ? `<i class="go">${ic('play')}</i>` : ''}</button>`).join('')}</div>`;
-}
-function journal(){
- const l = all('journal').filter(e => e.t).sort((a, b) => b.t - a.t);
- return hero('Little moments', '', 1) + `<main><section class="card rose wide" id="jr"><p>Photos and videos of the little things. You both see everything you add here.</p><button class="btn full" data-a="sheet" data-v="entry">${ic('plus')} Add a moment</button></section>${upCard()}${kept()}
- ${l.slice(0, momentsShown).map(e => `<article class="card">${grid(e)}${e.text ? `<p class="entry">${esc(e.text)}</p>` : ''}<div class="row sp"><span class="mute">${esc(who(e.by))} · ${esc(dayName(e.t))}</span>${mineToo(e) ? `<button class="btn txt" data-a="sheet" data-v="entry" data-arg="${esc(e._p)}">Edit</button>` : ''}</div></article>`).join('') || '<p class="mute wide" style="text-align:center">Your first moment will go here.</p>'}${l.length > momentsShown ? '<button class="btn alt full wide" data-a="moremoments">Show older moments</button>' : ''}</main>`;
+const other = () => role() === 'mama' ? mate() : mama();
+
+/* ---------- calendar ---------- */
+let calM = '', calD = '', moreV = 5; // the month on show if not this one, the day tapped, and how many to list
+function calendar(){
+ const every = visits(), up = coming(), n = up[0], now = dkey(Date.now()), m = calM || ym(Date.now()), [y, mo] = m.split('-').map(Number), blanks = new Date(y, mo - 1, 1).getDay();
+ const cells = [...Array(new Date(y, mo, 0).getDate())].map((_, i) => { const k = `${m}-${p2(i + 1)}`, l = every.filter(e => onDay(e, k)); return `<button${k === now ? ' class="now" aria-current="date"' : ''} data-a="day" data-v="${k}" aria-pressed="${k === calD}" aria-label="${esc(dayLong(midnight(k)))}${l.length ? `, ${l.length} appointment${l.length > 1 ? 's' : ''}` : ''}">${i + 1}<i>${[...new Set(l.map(e => e.who || ''))].map(w => `<b class="vd ${w}"></b>`).join('')}</i></button>`; }).join('');
+ const on = calD ? every.filter(e => onDay(e, calD)) : [], later = up.slice(1);
+ return hero('Calendar', '', 1) + `<main><section class="card rose wide" id="next">${n ? `<h2>Next appointment</h2><div><p class="vbig">${esc(n.n)}</p><p class="vday">${esc(dayNear(n.s))}${n.d ? '' : `<br>at ${esc(clock(n.s))}`}</p>${forWho(n) || n.l ? `<p class="mute">${esc([forWho(n) && `For ${forWho(n)}`, n.l && n.l.split(', ')[0]].filter(Boolean).join(' · '))}</p>` : ''}</div><button class="btn alt full" data-a="sheet" data-v="visit" data-arg="${esc(n._p)}">See the details</button>` : `<h2>Nothing coming up</h2><p>Add a visit and it shows up for you and ${esc(other())}.</p>`}</section>
+ <button class="btn full wide" id="addv" data-a="addv">${ic('plus')} Add an appointment</button>
+ <section class="card wide" id="month"><div class="mhead"><button data-a="month" data-v="-1" aria-label="Earlier month">${ic('prev')}</button><h2 aria-live="polite">${esc(new Date(y, mo - 1, 1).toLocaleDateString([], {month:'long', year:'numeric'}))}</h2><button data-a="month" data-v="1" aria-label="Later month">${ic('next')}</button></div>
+ <div class="days" id="days">${['S','M','T','W','T','F','S'].map(d => `<span aria-hidden="true">${d}</span>`).join('')}${'<span></span>'.repeat(blanks)}${cells}</div>
+ <p class="mute key"><i class="vd mama"></i>${esc(mama())}<i class="vd isabella"></i>Isabella${cal().on ? '<i class="vd"></i>Apple Calendar' : ''}</p>${m === ym(Date.now()) ? '' : '<button class="btn txt" data-a="month" data-v="0">Back to this month</button>'}
+ ${calD ? `<div id="dayc"><h3>${esc(dayLong(midnight(calD)))}</h3>${on.length ? `<ul class="list">${on.map(e => vrow(e, 1)).join('')}</ul>` : '<p class="mute">Nothing on this day.</p>'}${calD >= now ? '<button class="btn alt full" data-a="addv">Add one on this day</button>' : ''}</div>` : ''}</section>
+ ${later.length ? `<section class="card wide" id="later"><h2>After that</h2><ul class="list">${later.slice(0, moreV).map(e => vrow(e)).join('')}</ul>${later.length > moreV ? '<button class="btn alt full" data-a="morevisits">Show more</button>' : ''}</section>` : ''}${cal().bad ? '<p class="mute wide">Your Apple Calendar can’t be read right now, so its visits may be out of date. You can reconnect it in Settings.</p>' : ''}</main>`;
 }
 
 function signs(){
@@ -357,8 +381,8 @@ function gate(){
 }
 
 /* ---------- render ---------- */
-const TABS = () => after() ? [['today','Today','home'],['isabella','Isabella','bottle'],['recovery','Recovery','heart'],['journal','Journal','book']] : [['today','Today','home'],['timer','Timer','timer'],['lists','Lists','list'],['journal','Journal','book']];
-const VIEWS = {today, timer, lists, isabella, recovery, journal, signs};
+const TABS = () => after() ? [['today','Today','home'],['isabella','Isabella','bottle'],['recovery','Recovery','heart'],['calendar','Calendar','cal']] : [['today','Today','home'],['timer','Timer','timer'],['lists','Lists','list'],['calendar','Calendar','cal']];
+const VIEWS = {today, timer, lists, isabella, recovery, calendar, signs};
 let lastHtml = '', lastView = '', lastBar = '', enterAt = -1e4, enterT;
 /* The bar lives outside the redrawn page, so its highlight can glide between tabs. */
 function drawBar(show){
@@ -394,11 +418,10 @@ function render(){
   if (same && now - enterAt > 900) { const add = [...app.querySelectorAll('.list li')].filter(li => !had.has(rowKey(li))); if (add.length < 4) add.forEach(li => move(li, [{opacity:0, translate:'0 -10px', scale:.97}, {opacity:1, translate:'0 0', scale:1}], 450, SMOOTH)); }
   if (fx) { if (now - fx.t < 1500) move($(fx.sel), POP, 500, SPRING); fx = null; }
   if (key) $('#app').querySelector(key)?.focus({preventScroll:true});
-  loadPhotos();
  }
  const n = !demo && role() === 'partner' ? log('need').filter(e => e.by === 'mama' && e.s === 0 && Date.now() - e.t < DAY).length : 0;
  document.title = (n ? `(${n}) ` : '') + 'Isabella';
- tick(); spot(); newNote(); freshCal(); upBar();
+ tick(); spot(); newNote(); freshCal();
 }
 /* a few hearts the first time she sees something from Dad */
 function newNote(){
@@ -412,109 +435,7 @@ function tick(){
  document.querySelectorAll('[data-ago]').forEach(e => { const t = ago(+e.dataset.ago); if (e.textContent !== t) e.textContent = t; });
 }
 let lastMin = 0;
-setInterval(() => { tick(); window.look?.(); const m = Math.floor(Date.now() / MIN); if (m !== lastMin) { lastMin = m; if (db) watchMonth(ym(Date.now())); render(); loadPhotos(); } }, 1000);
-
-const pics = new Map(), pulling = new Map(); // small pictures already opened on this screen
-function pic(p){
- if (pics.has(p) || demo || !p) return Promise.resolve(pics.get(p));
- if (!pulling.has(p)) pulling.set(p, cloud.media(p).then(b => { if (b) pics.set(p, URL.createObjectURL(b)); return pics.get(p); }).finally(() => pulling.delete(p)));
- return pulling.get(p);
-}
-function loadPhotos(){
- for (const i of document.querySelectorAll('img[data-ph]:not([src])')) {
-  const p = i.dataset.ph, u = pics.get(p); if (u) { i.src = u; continue; }
-  pic(p).then(x => { if (x && i.isConnected && !i.src) { i.src = x; move(i, [{opacity:0}, {opacity:1}], 400, 'ease-out'); } });
- }
-}
-const draw = (src, w, h, side, q) => { const k = Math.min(1, side / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return new Promise(r => c.toBlob(b => { const o = b && {blob:b, w:c.width, h:c.height}; c.width = c.height = 0; r(o); }, 'image/jpeg', q)); };
-async function shrink(file, side, q){
- const url = URL.createObjectURL(file);
- try { const im = await new Promise((r, j) => { const x = new Image(); x.onload = () => r(x); x.onerror = j; x.src = url; }); return await draw(im, im.naturalWidth, im.naturalHeight, side, q); }
- catch { return null; } finally { URL.revokeObjectURL(url); }
-}
-/* a still from the start of a video, for the page */
-async function still(file){
- const url = URL.createObjectURL(file), v = document.createElement('video'), on = n => new Promise((r, j) => { v.addEventListener(n, r, {once:true}); v.addEventListener('error', j, {once:true}); setTimeout(j, 6000); });
- v.muted = true; v.playsInline = true; v.preload = 'auto';
- try { const a = on('loadeddata'); v.src = url; v.load(); v.play().catch(() => {}); await a; v.pause(); const b = on('seeked'); v.currentTime = Math.min(.1, (v.duration || 1) / 2); await b; return await draw(v, v.videoWidth, v.videoHeight, 900, .8); }
- catch { return v.videoWidth ? {w:v.videoWidth, h:v.videoHeight} : null; } finally { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); }
-}
-
-/* ---------- little moments: choosing, sharing and looking ---------- */
-const MOST = 20, VIDMAX = 50e6, ROOM = 9e8; // the free storage is 1 GB in all, so stop a little before it
-let pick = null, up = null;
-const isVid = f => /^video\//.test(f.type) || /\.(mov|mp4|m4v|webm)$/i.test(f.name);
-function drawPicks(){
- const b = $('#picks'); if (!b || !pick) return;
- b.innerHTML = pick.list.map((x, i) => `<div class="pk${x.busy ? ' busy' : ''}"><img alt=""${x.url ? ` src="${x.url}"` : ` data-ph="${esc(x.p || '')}"`}>${x.v && !x.busy ? `<i class="go">${ic('play')}</i>` : ''}<button type="button" data-a="unpick" data-v="${i}" aria-label="Remove ${x.v ? 'video' : 'photo'} ${i + 1}">${ic('x')}</button></div>`).join('');
- const l = $('.pickbtn'); l.classList.toggle('hero2', !pick.list.length); l.querySelector('span').textContent = pick.list.length ? 'Add more' : 'Choose photos or videos'; loadPhotos();
-}
-function addFiles(fs){
- const p = pick, err = $('#sheet .err'); if (!p || !fs.length) return; cur.touched = true; err.textContent = '';
- const say = t => { if (pick === p) err.textContent = t; }, room = MOST - p.list.length; if (fs.length > room) { say(`A moment can hold up to ${MOST} photos and videos.`); fs = fs.slice(0, Math.max(0, room)); }
- const xs = fs.map(file => ({file, v:isVid(file) ? 1 : 0, busy:1, mem:{}})).filter(x => { if (x.v && x.file.size > VIDMAX) { say(`That video is ${Math.round(x.file.size / 1e6)} MB, and the most is ${VIDMAX / 1e6} MB. Trim it in Photos, then try again.`); return false; } return true; });
- p.list.push(...xs); drawPicks();
- p.job = p.job.then(async () => { for (const x of xs) { // one at a time, so big photos don’t overwhelm the phone
-  if (pick !== p) return; if (!p.list.includes(x)) continue;
-  const r = x.v ? await still(x.file) : await shrink(x.file, 900, .8);
-  if (!x.v && !r) { p.list = p.list.filter(y => y !== x); say('One of those photos couldn’t be read, so it was left out.'); }
-  else { Object.assign(x, {busy:0, w:r?.w || 1, h:r?.h || 1, blob:r?.blob, url:r?.blob ? URL.createObjectURL(r.blob) : ''}); p.urls.push(x.url); }
-  if (pick === p) drawPicks();
- } });
-}
-const used = () => all('journal').reduce((n, e) => n + (e.m || []).reduce((a, x) => a + (+x.z || 0), 0), 0);
-const plain = x => ({f:x.f, p:x.p || '', v:x.v ? 1 : 0, w:x.w, h:x.h, z:x.z || 0});
-const upCard = () => demo || !up ? '' : `<section class="card wide" id="up" aria-live="polite">${up.err ? `<h2>That didn’t go through</h2><p>${esc(up.err)}</p><button class="btn full" data-a="upagain">Try again</button><button class="btn txt" data-a="updrop">Don’t share it</button>` : `<h2>Sharing with ${esc(other())}</h2><div class="bar" role="progressbar" aria-label="Sharing"><i></i></div><p class="mute">Keep the app open until this finishes.</p><button class="btn txt" data-a="updrop">Cancel</button>`}</section>`;
-const upBar = () => { const i = $('#up .bar i'); if (i && up) i.style.scale = `${up.pct.toFixed(3)} 1`; };
-async function share(){
- const u = up; if (!u || (u.ctl && !u.err)) return; u.err = ''; u.ctl = new AbortController(); render();
- let lock; try { lock = await navigator.wakeLock?.request('screen'); } catch {}
- try {
-  const fresh = u.list.filter(x => x.file), sig = u.ctl.signal;
-  for (const [i, x] of fresh.entries()) {
-   if (x.ok) continue; const tell = n => { u.pct = (i + n) / fresh.length; if (up === u) upBar(); }; tell(.02);
-   const full = x.v ? x.file : (await shrink(x.file, 2048, .86))?.blob; if (!full) throw {lost:1}; if (sig.aborted) return;
-   const type = x.v ? /webm/.test(x.file.type) ? 'video/webm' : /mp4/.test(x.file.type) || /\.(mp4|m4v)$/i.test(x.file.name) ? 'video/mp4' : 'video/quicktime' : 'image/jpeg', key = x.key ||= newId();
-   x.f = `${u.id}/${key}.${{'image/jpeg':'jpg', 'video/mp4':'mp4', 'video/webm':'webm'}[type] || 'mov'}`; x.p = x.blob ? `${u.id}/${key}-s.jpg` : ''; x.z = full.size + (x.blob?.size || 0);
-   cloud.bin.add([x.f, x.p].filter(Boolean), DAY); // tidied up tomorrow if this never finishes
-   if (x.blob) { await cloud.upload(x.p, x.blob, 'image/jpeg', null, sig, {}); cloud.keepMedia(x.p, x.blob); if (!pics.has(x.p)) pics.set(x.p, URL.createObjectURL(x.blob)); }
-   await cloud.upload(x.f, full, type, n => tell(.05 + .95 * n / full.size), sig, x.mem); if (!x.v) cloud.keepMedia(x.f, full);
-   x.ok = 1; tell(1);
-  }
-  if (up !== u) return;
-  const doc = {t:u.t, by:u.by, u:uid, text:u.text, m:u.list.map(plain), ...(u.ed && {ed:1})};
-  try { await queued(u.path, () => db.doc(u.path).set(doc)); } catch (e) { throw e?.code === 'invalid_argument' ? {no:1} : {net:1}; } // straight to the real notes, even if practice mode is open now
-  if (up !== u) { if (u.isNew) await queued(u.path, () => db.doc(u.path).delete()); return; } // cancelled at the last moment
-  cloud.bin.out(fresh.flatMap(x => [x.f, x.p]));
-  if (!u.ed) cloud.notify(u.path); // edits stay quiet
-  if (u.gone.length) cloud.bin.add(files({m:u.gone}), 0);
-  if (up === u) up = null; toast(`Shared with ${other()}`); render();
- } catch (e) {
-  if (e?.stop || up !== u) return;
-  u.net = !!e?.net; u.err = e?.full ? 'The storage is full. Delete a few older videos, then try again.' : e?.big ? 'One of the videos is too big. Trim it in Photos and add it again.' : e?.no ? 'This account can’t share right now. Try signing out and in again.' : e?.lost ? 'The phone couldn’t open one of the photos again. Please add them once more.' : 'The connection dropped. It’s still here, as long as the app stays open.'; render();
- } finally { lock?.release?.().catch(() => {}); }
-}
-function dropUp(){ const u = up; up = null; u.ctl.abort(); cloud.bin.add(u.list.filter(x => x.file && x.f).flatMap(x => [x.f, x.p]).filter(Boolean), MIN); }
-addEventListener('online', () => { if (up?.err && up.net) share(); loadPhotos(); });
-
-/* full screen, swipe between them */
-const viewer = $('#viewer'); let seen = null;
-function openView(p, at){
- const e = get(p), m = e?.m; if (!m?.length) return; at = Math.min(at || 0, m.length - 1);
- viewer.innerHTML = `<div class="reel">${m.map((x, i) => `<div>${x.v ? `<video controls playsinline preload="none" aria-label="Video ${i + 1} of ${m.length}"></video>` : `<img alt="Photo ${i + 1} of ${m.length}">`}</div>`).join('')}</div><div class="vt"><span></span><button data-a="unview" aria-label="Close">${ic('x')}</button></div>`;
- const me = seen = {m, at:-1, urls:[], got:new Set()}, reel = viewer.firstChild; viewer.showModal(); viewer.focus(); reel.scrollLeft = at * reel.clientWidth;
- const load = async i => {
-  const x = m[i], el = reel.children[i]?.firstChild; if (!x || me.got.has(i)) return; me.got.add(i);
-  const small = await pic(x.p); if (seen !== me) return; if (small) x.v ? el.poster = small : el.src ||= small;
-  if (x.v) { el.src = demo ? pics.get(x.f) || '' : await cloud.stream(x.f); return; }
-  if (demo) { el.src = pics.get(x.f) || small; return; }
-  const b = await cloud.media(x.f); if (seen !== me) return; if (!b) { me.got.delete(i); return; } const u = URL.createObjectURL(b); me.urls.push(u); el.src = u;
- };
- const land = () => { const i = Math.round(reel.scrollLeft / (reel.clientWidth || 1)); if (seen !== me || i === me.at) return; me.at = i; viewer.querySelector('.vt span').textContent = m.length > 1 ? `${i + 1} of ${m.length}` : ''; viewer.querySelectorAll('video').forEach((v, k) => { if (reel.children[i] !== v.parentNode) v.pause(); }); load(i).then(() => { load(i + 1); load(i - 1); }); };
- reel.addEventListener('scroll', land, {passive:true}); land();
-}
-function closeView(){ if (!viewer.open) return; viewer.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); }); const s = seen; seen = null; viewer.close(); viewer.innerHTML = ''; s?.urls.forEach(u => URL.revokeObjectURL(u)); }
-viewer.addEventListener('cancel', e => { e.preventDefault(); closeView(); });
+setInterval(() => { tick(); window.look?.(); const m = Math.floor(Date.now() / MIN); if (m !== lastMin) { lastMin = m; if (db) watchMonth(ym(Date.now())); render(); } }, 1000);
 
 /* ---------- the day she arrives ---------- */
 function petals(many = 26){
@@ -533,7 +454,7 @@ function toast(msg, label, fn){
 }
 
 /* ---------- sheets ---------- */
-const dlg = $('#sheet'); let cur = null; dlg.tabIndex = viewer.tabIndex = -1; // pop-ups take the focus themselves, or Safari draws a ring around the X
+const dlg = $('#sheet'); let cur = null; dlg.tabIndex = -1; // pop-ups take the focus themselves, or Safari draws a ring around the X
 const head = t => `<div class="hd"><h2 id="sh">${esc(t)}</h2><button type="button" data-a="close" aria-label="Close">${ic('x')}</button></div>`;
 const chips = (name, legend, opts, val, cls) => `<fieldset><legend>${legend}</legend><div class="chips ${cls || ''}">${opts.map(([v, l]) => `<label><input type="radio" name="${name}" value="${esc(v)}"${String(v) === String(val) ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></fieldset>`;
 const field = (name, label, val, type, extra) => `<div><label class="f" for="f-${name}">${label}</label>${type === 'area' ? `<textarea id="f-${name}" name="${name}" ${extra || ''}>${esc(val)}</textarea>` : `<input id="f-${name}" name="${name}" type="${type || 'text'}" value="${esc(val)}" ${extra || ''}>`}</div>`;
@@ -552,7 +473,16 @@ const SH = {
  early: a => { const x = JSON.parse(a); return `<div class="in">${head('Check before taking it')}<p>The last ${esc(x.e.name)} was logged ${esc(stamp(x.last))}. You set ${esc(x.every)} hours between doses, which is ${esc(stamp(x.last + x.every * HR))} or later.</p><button class="btn full" data-a="close">Don’t log it</button><button class="btn txt" data-a="medforce" data-v="${esc(a)}">It was already taken, log it</button></div>`; },
  checkin: a => { const e = a ? get(a) : {}, id = a?.split('/').pop(), pm = a ? get(`${me()}/moods/${id}`) || {} : {}, mine = role() === 'mama', sh = a ? has(e.mood) : false; return `<form data-f="checkin">${head(a ? 'Edit check-in' : mine ? 'How are you doing?' : `How is ${mama()}?`)}${hint()}${mine ? chips('mood', 'Mood', MOODS.map((m, i) => [i, face(i) + m]), pm.mood, 'faces') : ''}${chips('pain', 'Pain', PAIN.map((x, i) => [i, x]), e.pain)}${chips('bleed', 'Bleeding', BLEED.map((x, i) => [i, x]), e.bleed)}${chips('sleep', 'Sleep in the last day', SLEEP.map((x, i) => [i, x]), e.sleep)}${chips('ate', mine ? 'Have you eaten?' : 'Has she eaten?', [[1,'Yes'],[0,'Not yet']], e.ate)}${chips('water', 'Had some water?', [[1,'Yes'],[0,'Not yet']], e.water)}${mine ? field('note', 'A private note, if you like', pm.note, 'area', 'maxlength="1000"') + `<label class="sw"><input type="checkbox" name="share" value="1"${sh ? ' checked' : ''}> Let ${esc(mate())} see my mood this time</label><p class="mute">Your note always stays private. ${esc(Mate())} can see the pain, bleeding, sleep, food and water answers.</p>` : ''}${foot('Save', a)}</form>`; },
  needother: () => `<form data-f="needother">${head('What would help?')}${hint()}${field('text', 'In a few words', '', 'text', 'maxlength="80" required autocomplete="off"')}${foot(`Ask ${esc(mate())}`)}</form>`,
- appts: () => `<div class="in">${head('Appointments')}${appts().length ? `<ul class="list">${appts().map(e => apptRow(e, 1)).join('')}</ul>` : '<p>Nothing coming up on the calendar.</p>'}<p class="mute">To add or change one, use Apple Calendar. It shows up here a little later.</p></div>`,
+ visit: a => {
+  const e = visits().find(x => x._p === a); if (!e) return `<div class="in">${head('Appointment')}<p>This one isn’t on the calendar anymore.</p></div>`; const mine = !a.startsWith('cal/');
+  return `<div class="in">${head(e.n)}<div><p class="vday">${esc(dayNear(e.s))}${e.d ? '' : `<br>at ${esc(clock(e.s))}`}</p>${forWho(e) ? `<p>For ${esc(forWho(e))}</p>` : ''}</div>${e.l ? `<div><p class="entry">${esc(e.l)}</p><a class="btn txt" href="https://maps.apple.com/?q=${encodeURIComponent(e.l)}" target="_blank" rel="noopener">${ic('pin')} Open in Maps</a></div>` : ''}${e.note ? `<p class="entry vnote">${esc(e.note)}</p>` : ''}${mine ? `${e.t > Date.now() ? `<p class="mute">${esc(buzzSay(e.t, e.rem, e))}</p>` : ''}<button class="btn full" data-a="sheet" data-v="appt" data-arg="${esc(a)}">${ic('pen')} Edit</button><button class="btn alt full" data-a="sheet" data-v="appt" data-arg="copy/${esc(a)}">${ic('copy')} Copy to a new day</button>` : '<p class="mute">This one comes from Apple Calendar, so change it there.</p>'}</div>`; },
+ appt: a => { // '' is a new one, day/2027-01-06 a new one on that day, copy/appts/x a copy, appts/x an edit
+  const copy = a.startsWith('copy/'), day = a.startsWith('day/') ? a.slice(4) : '', src = copy ? a.slice(5) : day ? '' : a, e = src && get(src) || {}, edit = src && !copy, q = !e.n ? '' : QUICK().some(x => x[0] === e.n) ? e.n : 'other', rem = has(e.rem) ? e.rem : LEAD, d = edit && e.t ? dkey(e.t) : day, t = e.t ? localDT(e.t).slice(11) : '';
+  const pickAt = (k, label, v, say) => `<div><label class="f" for="f-${k}">${label}</label><input type="${k === 'day' ? 'date' : 'time'}" id="f-${k}" name="${k}" value="${v}" data-say="${say}"${v ? '' : ' class="mt"'}></div>`;
+  return `<form data-f="appt"${src ? ' data-set="1"' : ''}>${head(edit ? 'Edit appointment' : copy ? 'Copy to a new day' : 'Add an appointment')}${hint()}${chips('q', 'What is it?', [...QUICK().map(([n]) => [n, n]), ['other', 'Something else']], q)}<div class="named">${field('n', 'What should we call it?', q === 'other' ? e.n : '', 'text', 'maxlength="60" autocomplete="off"')}</div>${chips('who', 'Who’s it for?', [['mama', esc(mama())], ['isabella', 'Isabella']], e.who || (after() ? 'isabella' : 'mama'))}
+  <div class="two">${pickAt('day', 'Day', d, 'Pick a day')}${pickAt('time', 'Time', t, 'Pick a time')}</div>
+  <details class="morev"${src ? ' open' : ''}><summary>${ic('next')} More details</summary><div>${field('l', 'Where is it?', e.l, 'text', 'maxlength="200" autocomplete="off" placeholder="Name or address"')}${field('note', 'Notes', e.note, 'area', 'maxlength="1000" placeholder="What to bring or ask"')}<label class="pickrow" for="f-rem"><span>Remind us</span><select id="f-rem" name="rem">${LEADS.map(([m, l]) => `<option value="${m}"${m === rem ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></details>
+  <p class="mute" id="buzz" aria-live="polite">${esc(buzzSay(d && t ? new Date(`${d}T${t}`).getTime() : 0, rem, edit ? e : null))}</p>${!demo && alertsAre && alertsAre !== 'on' ? '<p class="mute">Alerts aren’t on for this phone yet, so it won’t buzz. You can turn them on in Settings.</p>' : ''}${foot('Save for both of us', edit ? a : '')}</form>`; },
  cal: () => { const c = cal(); return c.on ? `<div class="in">${head('Apple Calendar')}<p>${c.bad ? 'This calendar can’t be read anymore. Its link may have changed.' : `Showing <b>${esc(c.name || 'your calendar')}</b>, checked <span data-ago="${c.at}"></span>.`}</p><p class="mute">It checks by itself while the app is open. Apple can take a while to pass changes along.</p><button class="btn full" type="button" data-a="calcheck">Check now</button><button class="btn txt" type="button" data-a="caloff">Disconnect this calendar</button></div>` : `<form data-f="cal">${head('Apple Calendar')}<p>Your appointments can show up here for both of you.</p><ol class="steps"><li>In Apple Calendar, tap Calendars, then Add Calendar. Make one just for appointments and move them into it.</li><li>Tap the ⓘ next to it and turn on Public Calendar.</li><li>Tap Share Link, then Copy.</li><li>Paste it here.</li></ol>${field('url', 'Calendar link', '', 'text', 'placeholder="webcal://…" required maxlength="500" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"')}<p class="mute">Anyone who has the link can see everything in that calendar, so keep only appointments in it. The app stores the link privately and never shows it again.</p>${foot('Connect')}</form>`; },
  note: () => `<form data-f="note">${head(`A note for ${mama()}`)}${hint()}${field('text', 'A line or two is perfect', '', 'area', 'maxlength="280" required')}${foot('Send it')}</form>`,
  slp: a => { const now = a === 'now', e = now ? {t:asleep()} : a ? get(a) || {} : {}, n = Date.now(), at = (k, label, v) => `<div><label class="f" for="f-${k}">${label}</label><input type="datetime-local" id="f-${k}" name="${k}" value="${v ? localDT(v) : ''}"></div>`; return `<form data-f="slp">${head(now ? 'Fix the time' : !a ? 'Add a sleep' : e.end - e.t > 6 * HR ? 'Is this right?' : 'Edit sleep')}${hint()}${at('st', 'Fell asleep', e.t || n - HR)}${at('en', now ? 'Woke up. Leave this empty if she’s still asleep' : 'Woke up', now ? 0 : e.end || n)}${foot('Save', now ? '' : a)}</form>`; },
@@ -560,7 +490,6 @@ const SH = {
  span: a => { const e = get(a) || {}; return `<div class="in">${head('Contraction')}<p>${esc(desc(e))}, started ${esc(stamp(e.t))}</p><button class="btn alt full" data-a="del" data-v="${esc(a)}">Delete this</button></div>`; },
  born: () => { const s = S(); return `<form data-f="born">${head(s.phase === 'after' ? 'Birth details' : 'Isabella’s here!')}<p>${s.phase === 'after' ? 'Change anything that isn’t right.' : 'Congratulations, all of you. Fill in what you know. You can change it later.'}</p><div><label class="f" for="f-bt">Born on</label><input type="datetime-local" id="f-bt" name="bt" value="${localDT(s.birthT || Date.now())}"></div>${chips('type', 'Type of birth, for the right recovery notes', [['vaginal','Vaginal'],['csection','C-section']], s.birthType)}${foot(s.phase === 'after' ? 'Save' : 'Welcome, Isabella')}</form>`; },
  notes: () => `<form data-f="notes">${head(`What ${your()} provider said`)}${field('notes', 'Notes you both can see', S().notes, 'area', 'maxlength="4000" style="min-height:200px"')}${foot('Save')}</form>`,
- entry: a => { const e = a ? get(a) : {}; pick?.urls.forEach(u => u && URL.revokeObjectURL(u)); pick = {list:(e.m || []).map(x => ({...x})), gone:[], urls:[], job:Promise.resolve()}; return `<form data-f="entry">${head(a ? 'Edit moment' : 'A little moment')}${hint()}<div class="picks" id="picks"></div><label class="btn alt full pickbtn hero2">${ic('photo')}<span>Choose photos or videos</span><input type="file" id="f-ph" accept="image/*,video/*" multiple></label>${field('text', 'A few words, if you like', e.text, 'area', 'maxlength="3000"')}<p class="mute">${esc(other())} will see it too.</p>${foot(a ? 'Save' : `Share with ${esc(other())}`, a)}</form>`; },
  settings: () => { const s = S(); return `<form data-f="settings">${head('Settings')}
  ${demo ? hint() : `<button class="btn alt full" type="button" data-a="tourmenu">${ic('heart')} Practice mode</button>
  ${chips('look', 'Light or dark, on this phone', [['auto','Automatic'],['light','Light'],['dark','Dark']], window.lookIs)}<p class="mute">Automatic turns dark at 7 PM and light at 7 AM. Light and Dark stay that way.</p>`}
@@ -570,7 +499,7 @@ const SH = {
  ${field('whenCall', `When to call about contractions, in ${your()} provider’s words`, s.whenCall, 'area', 'maxlength="1000"')}
  ${chips('unit', 'Bottle amounts', [['oz','oz'],['ml','ml']], s.unit || 'oz')}${foot('Save')}
  ${demo ? `<h3>Alerts</h3><button class="btn alt full" type="button" data-a="sheet" data-v="rem">${ic('bell')} Reminders</button>` : `<h3>This phone</h3><p class="mute">Set up for ${role() === 'mama' ? 'Mom' : 'Dad'}.</p><button class="btn alt full" type="button" data-a="role" data-v="${role() === 'mama' ? 'partner' : 'mama'}">Switch to ${role() === 'mama' ? 'Dad' : 'Mom'}</button>${s.phase === 'after' ? '<button class="btn txt" type="button" data-a="unborn">Go back to the before-birth screens</button>' : ''}
- <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Show the visits from your Apple Calendar.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
+ <h3>Appointments</h3><p class="mute">${cal().on ? (cal().bad ? 'The calendar can’t be read right now.' : `Showing ${esc(cal().name || 'your calendar')} from Apple Calendar.`) : 'Optional. This adds the visits from your Apple Calendar to the Calendar tab.'}</p><button class="btn alt full" type="button" data-a="sheet" data-v="cal">${ic('cal')} ${cal().on ? 'Calendar settings' : 'Connect Apple Calendar'}</button>
  <h3>Alerts</h3>${alertsAre === 'on' ? '<p class="mute">On for this phone.</p>' : alertsAre === 'off' ? '<button class="btn alt full" type="button" data-a="alerts">Turn on alerts</button>' : `<p class="mute">${alertsAre === 'install' ? 'Add this to your Home Screen first: Share, then Add to Home Screen.' : alertsAre === 'blocked' ? 'Turned off in your phone’s settings.' : 'Not available in this browser.'}</p>`}<button class="btn alt full" type="button" data-a="sheet" data-v="rem">${ic('bell')} Reminders</button>${alertsAre === 'on' ? '<button class="btn alt full" type="button" data-a="testalert">Send a test alert</button>' : ''}
  <h3>Your account</h3><button class="btn alt full" type="button" data-a="sheet" data-v="pw">Change my password</button><button class="btn txt" type="button" data-a="signout">Sign out of this phone</button>
  <h3>App version</h3><p class="mute" id="ver">You have version ${VERSION}.</p><button class="btn alt full" type="button" data-a="${newest ? 'getupdate' : 'checkupdate'}">${newest ? `Update to ${esc(newest)}` : 'Check for updates'}</button>`}</form>`; }, // the rest changes the real app, so practice leaves it out
@@ -581,7 +510,7 @@ const SH = {
   return `<form data-f="rem">${head('Reminders')}${off}<p>You and ${esc(other())} get the same ones, at the same time.${after() ? '' : ' They start once Isabella’s here.'}</p>
   <div class="rbox">${tick('remFeedOn', 'Time to eat again')}<div class="more">${pickOne('remFeed', 'Remind us after', [1.5, 2, 2.5, 3, 3.5, 4, 5, 6], hoursText)}<p id="ex-feed">${remSay('feed', v)}</p><p class="mute">Counts from the last feed either of you logged.</p>${tick('remNight', 'At night too, 10 PM to 7 AM')}<p class="mute">Turn this on if her doctor wants her woken to eat.</p></div></div>
   <div class="rbox">${tick('remWakeOn', 'Wake window ending')}<div class="more">${pickOne('remWake', 'She can be awake for', [30, 40, 45, 50, 60, 75, 90, 105, 120, 150, 180, 240], minsText)}${pickOne('remAhead', 'Remind us', [0, 5, 10, 15, 20], m => m ? `${m} min before` : 'When it’s over')}<p id="ex-wake">${remSay('wake', v)}</p><p class="mute">Counts from when one of you taps “She’s up”. Always quiet at night.</p></div></div>
-  <p class="mute">These aren’t alarms. Silent mode or a Focus can hide them.</p>${foot('Save for both of us')}</form>`;
+  <p class="mute">Appointments have their own reminder, picked when you add one. None of these are alarms, so silent mode or a Focus can hide them.</p>${foot('Save for both of us')}</form>`;
  },
  pw: () => `<form data-f="pw">${head('Choose your own password')}<p>Only you should know it.</p>${field('p1', 'New password', '', 'password', 'autocomplete="new-password" required')}${field('p2', 'Type it again', '', 'password', 'autocomplete="new-password" required')}${foot('Change password')}</form>`,
  signout: () => `<div class="in">${head('Sign out of this phone?')}<p>${cloud?.pending() ? `<b>${cloud.pending()} change(s) haven’t synced yet and would be lost.</b> Reconnect first if you can.` : 'Your notes stay safe. You’ll need your email and password to get back in.'}</p><button class="btn full" data-a="close">Stay signed in</button><button class="btn txt" data-a="reallyout">Sign out</button></div>`,
@@ -591,7 +520,7 @@ const SH = {
  care: a => `<div class="in">${head(a === 'bleed' ? 'Please get care now' : a === 'pain' ? 'That sounds like a lot of pain' : 'Thank you for being honest')}${a === 'bleed' ? `<p>Soaking a pad in an hour is an urgent warning sign. Call now and say “${mom() ? 'I' : 'She'} just had a baby.” If ${mom() ? 'you feel' : 'she feels'} faint or the bleeding won’t slow, call 911.</p><a class="btn full" href="tel:911">${ic('phone')} Call 911</a>${call('Provider', S().docPhone, 'Add the provider’s number')}` : a === 'pain' ? `<p>Severe pain is worth a call to ${your()} provider, even if you’re not sure. If it’s in ${your()} chest or ${mom() ? 'you' : 'she'} can’t breathe well, call 911.</p>${call('Provider', S().docPhone, 'Add the provider’s number')}` : `<p>Rough days happen, and you don’t have to carry one alone. If you’re having thoughts of hurting yourself or Isabella, call or text 988 now.</p><a class="btn full" href="tel:18338526262">${ic('phone')} Call or text 1-833-852-6262</a><p class="mute">Someone who understands new moms, day or night.</p><button class="btn alt full" data-a="need" data-v="hug">Ask ${esc(mate())} for a hug</button>`}<button class="btn txt" data-a="signs">See all warning signs</button></div>`
 };
 function open(name, arg){
- const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.focus({preventScroll:true}); dlg.scrollTop = 0; tick(); if (name === 'entry') drawPicks();
+ const was = dlg.open; cur = {name, arg: arg || ''}; dlg.innerHTML = SH[name](cur.arg); if (!was) dlg.showModal(); dlg.focus({preventScroll:true}); dlg.scrollTop = 0; tick();
  if (was) move(dlg.firstElementChild, [{opacity:0, translate:'28px 0'}, {opacity:1, translate:'0 0'}], 420, SMOOTH);
 }
 /* The real pop-up closes at once, so nothing waits on motion. A lifeless copy slides away. */
@@ -664,28 +593,23 @@ const F = {
  async born(v){ const t = new Date(v.bt).getTime(); if (!t || t > Date.now() + MIN) return FUT; const first = !after(); if (await patch('settings/main', {phase:'after', birthT:t, birthType:v.type || null})) { if (first) { if (get('live/now')?.c) put('live/now', {c:null}); tab = 'today'; scrollTo(0, 0); toast('Welcome to the world, Isabella'); petals(); } render(); } },
  async notes(v){ if (await patch('settings/main', {notes:v.notes.trim()})) toast('Saved'); },
  async settings(v){ const s = {}; for (const k of ['mama','mate','nick','ldPhone','docPhone','pedPhone','whenCall']) s[k] = v[k].trim(); if (await patch('settings/main', {...s, unit:v.unit})) toast('Saved'); },
- async entry(v, a){
-  const p = pick, old = a && get(a), text = v.text.trim(), id = a ? a.split('/').pop() : newId(); await p.job; if (pick !== p) return;
-  const edit = a && (demo || old?.ed || !cloud.waiting(a)); // fixing one that hasn’t gone out yet still counts as new
-  const add = p.list.filter(x => x.file), e = {t:old?.t || Date.now(), by:old?.by || role(), u:uid, text, m:p.list.filter(x => !x.file).map(plain), ...(edit && {ed:1})};
-  if (!text && !p.list.length) return $('#sheet .err').textContent || 'Choose a photo or video first.';
-  if (demo) { for (const x of add) { x.f = `demo/${newId()}`; x.p = x.blob ? x.f + 's' : ''; if (x.p) pics.set(x.p, URL.createObjectURL(x.blob)); pics.set(x.f, URL.createObjectURL(x.file)); } await put(`journal/${id}`, {...e, m:p.list.map(plain)}); toast(`Shared with ${other()}`); return; }
-  if (up?.path === `journal/${id}`) return 'Your last change to this one is still being shared. Wait for it to finish, then try again.';
-  if (!add.length) { if (!await put(`journal/${id}`, e)) return 'That didn’t save. Try again.'; if (p.gone.length) cloud.bin.add(files({m:p.gone}), 0); if (!edit) cloud.notify(`journal/${id}`); toast(a ? 'Saved' : `Shared with ${other()}`); return; }
-  if (up) return 'Your last moment is still being shared. Wait for it to finish, then try again.';
-  if (used() + add.reduce((n, x) => n + (x.v ? x.file.size : 1.2e6), 0) > ROOM) return 'There isn’t room for that. Delete a few older videos first.';
-  up = {id, path:`journal/${id}`, t:e.t, by:e.by, text, list:p.list, gone:p.gone, ed:!!edit, isNew:!a, pct:0, err:''}; share();
+ async appt(v, a){
+  const copy = a.startsWith('copy/'), edit = a && !copy && !a.startsWith('day/'), old = edit ? get(a) : null, n = v.q === 'other' ? v.n.trim() : v.q, now = Date.now();
+  if (!v.q) return 'Pick what it is.'; if (!n) return 'Give it a short name.'; if (!v.day) return 'Pick the day.'; if (!v.time) return 'Pick the time.';
+  const t = new Date(`${v.day}T${v.time}`).getTime(); if (!t) return 'Check the day and the time.';
+  if (t !== old?.t && v.day < dkey(now)) return 'That day has already passed. Pick a later one.';
+  if (t > now + 730 * DAY) return 'That’s more than two years away. Check the year.';
+  if (tab === 'calendar') { calM = ym(t); calD = v.day; } // so the new one is right there
+  await save(edit ? a : `appts/${newId()}`, {...(old || {by:role(), u:uid, c:now}), k:'appt', n, who:v.who, t, l:v.l.trim(), note:v.note.trim(), rem:+v.rem, ra:buzzAt(t, +v.rem, old)});
  }
 };
 async function save(p, d){ const isNew = !get(p); if (await put(p, d)) { toast('Saved', isNew ? 'Undo' : '', () => remove(p)); } }
 async function remove(p){
- const old = get(p); if (!old) return; if (!demo && up?.path === p) dropUp(); const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
+ const old = get(p); if (!old) return; const id = p.split('/').pop(), mp = `${me()}/moods/${id}`, extra = [];
  if (old.k === 'in' && get(mp)) extra.push([mp, get(mp)]);
- const fs = p.startsWith('journal/') ? files(old) : [];
  if (!await del(p)) return;
  for (const [k] of extra) await del(k);
- if (fs.length && !demo) cloud.bin.add(fs, 30000);
- toast('Deleted', 'Undo', async () => { if (fs.length && !demo) cloud.bin.out(fs); for (const [k, v] of extra) await put(k, v); await put(p, old); });
+ toast('Deleted', 'Undo', async () => { for (const [k, v] of extra) await put(k, v); await put(p, old); });
 }
 async function ask(what, text){
  const t = Date.now(), id = newId(); if (!await addLog({k:'need', t, what, text:text || '', s:0, by:'mama'}, id)) return;
@@ -705,7 +629,7 @@ async function sendLove(what, text){
 
 /* ---------- taps ---------- */
 const A = {
- tab(v){ const again = tab === v && !dlg.open; tab = v; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); },
+ tab(v){ const again = tab === v && !dlg.open; tab = v; calM = calD = ''; moreV = 5; close(); render(); again && !calm() ? scrollTo({top:0, behavior:'smooth'}) : scrollTo(0, 0); },
  warn(){ if (tab !== 'signs') return A.signs(); const f = from; A.tab(f?.tab || 'today'); scrollTo(0, f?.y || 0); },
  signs(){ if (tab !== 'signs') from = {tab, y:scrollY}; A.tab('signs'); }, sheet(v, a){ open(v, a); }, close,
  seg(v){
@@ -719,7 +643,6 @@ const A = {
  },
  async needgo(p){ if (get(p) && await put(p, {...get(p), s:1})) { toast('She can see you’re on it'); if (!demo) cloud.notify(p); } },
  async needdone(p){ if (get(p) && await put(p, {...get(p), s:2, dt:Date.now()})) { toast('Done'); } },
- asks(){ seg = after() ? 'ask' : 'plan'; A.tab('lists'); },
  async calcheck(v, j, b){ b.disabled = true; b.textContent = 'Checking…'; const was = cal().at, r = await cloud.calendar({action:'refresh'}); for (let i = 0; i < 15 && cal().at === was; i++) await new Promise(y => setTimeout(y, 100)); if (cur?.name === 'cal') open('cal'); toast(r?.ok ? 'Up to date' : calErr(r)); },
  async caloff(v, j, b){ b.disabled = true; const r = await cloud.calendar({action:'disconnect'}); b.disabled = false; if (r?.ok) { close(); toast('Calendar disconnected'); } else toast(calErr(r)); },
  sendlove(v){ close(); return v === 'text' ? open('note') : sendLove(v); },
@@ -733,9 +656,9 @@ const A = {
   if (n - s > 6 * HR && !demo) return open('slp', p); // maybe nobody tapped when she woke
   toast(`She slept ${len(n - s)}`, 'Undo', async () => { await del(p); await put('live/sleep', {s}); });
  },
- view(p, i){ openView(p, +i); }, unview(){ closeView(); }, moremoments(){ momentsShown += 12; render(); },
- unpick(i){ if (!pick) return; const [x] = pick.list.splice(+i, 1); if (x?.f && !x.file) pick.gone.push(x); if (cur) cur.touched = true; drawPicks(); },
- upagain(){ share(); }, updrop(){ if (!up) return; dropUp(); render(); toast('Not shared'); },
+ addv(){ open('appt', calD >= dkey(Date.now()) ? `day/${calD}` : ''); }, morevisits(){ moreV += 10; render(); },
+ day(k){ calD = calD === k ? '' : k; popNext(`#days [data-v="${k}"]`); render(); $('#dayc')?.scrollIntoView({block:'nearest', behavior:calm() ? 'auto' : 'smooth'}); },
+ month(v){ const d = +v, [y, m] = (calM || ym(Date.now())).split('-').map(Number), x = d ? ym(new Date(y, m - 1 + d, 1).getTime()) : '', back = d < 0 || (!d && calM > ym(Date.now())); calM = x === ym(Date.now()) ? '' : x; calD = ''; render(); move($('#days'), [{opacity:0, translate:`${back ? -28 : 28}px 0`}, {opacity:1, translate:'0 0'}], 420, SMOOTH); },
  morenotes(){ keptShown += 10; render(); },
  async con(){
   const c = get('live/now')?.c;
@@ -761,7 +684,7 @@ const A = {
   b.dataset.a = newest ? 'getupdate' : 'checkupdate'; b.textContent = newest ? `Update to ${newest}` : 'Check for updates';
   const p = $('#ver'); if (p) p.textContent = !v ? `Couldn’t check. Are you online? You have version ${VERSION}.` : newest ? `Version ${newest} is ready. You have ${VERSION}.` : `You’re up to date with version ${VERSION}.`;
  },
- async getupdate(v, j, b){ if (up) return toast('Your moment is still being shared. Update after that.'); b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
+ async getupdate(v, j, b){ b.disabled = true; b.textContent = 'Updating…'; LS.set('mi-upd', newest); await cloud.update(); },
  noalerts(){ LS.set('mi-noalerts', '1'); render(); }, reload(){ location.reload(); }, signout(){ open('signout'); }, reallyout(){ cloud.logout(); },
  tourmenu(){ open('tourmenu'); }, tour(k){ startTour(k); },
  play(v){ close(); const r = role() || 'mama', ph = v ? v === 'after' : after(); seed(ph ? 'after' : 'before', r); tour = null; tab = 'today'; $('#toast').textContent = ''; render(); scrollTo(0, 0); },
@@ -774,7 +697,15 @@ const A = {
 function keepTyped(b){ const f = b.closest('#sheet form'); if (!cur?.touched || b.dataset.a === 'close' || !['settings', 'rem'].includes(f?.dataset.f)) return; cur.touched = false; F[f.dataset.f](Object.fromEntries(new FormData(f))); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; keepTyped(b); A[b.dataset.a]?.(b.dataset.v, b.dataset.arg, b); });
 document.addEventListener('touchstart', () => {}, {passive:true}); // lets iPhones show the pressed look
-document.addEventListener('change', e => { if (e.target.id === 'f-ph') { addFiles([...e.target.files]); e.target.value = ''; } if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
+document.addEventListener('change', e => { if (e.target.name === 'look') look(e.target.value); const f = e.target.form; if (f?.dataset.f === 'appt') apptForm(f, e.target); if (f?.dataset.f === 'rem') for (const k of ['feed', 'wake']) f.querySelector('#ex-' + k).textContent = remSay(k, Object.fromEntries(new FormData(f))); });
+/* an empty time starts at 9:00, so the iPhone’s wheel doesn’t open on an odd minute */
+document.addEventListener('focusin', e => { const x = e.target; if (x.type !== 'time' || x.value) return; x.value = '09:00'; if (cur) cur.touched = true; apptForm(x.form, x); });
+/* the Add screen fills in what it can, and says when the phones will buzz */
+function apptForm(f, x){
+ if (x.name === 'who') f.dataset.set = 1; const w = x.name === 'q' && !f.dataset.set && QUICK().find(q => q[0] === x.value); if (w) f.elements.who.value = w[1];
+ if (x.dataset.say) x.classList.toggle('mt', !x.value);
+ const v = Object.fromEntries(new FormData(f)), t = v.day && v.time ? new Date(`${v.day}T${v.time}`).getTime() : 0, s = buzzSay(t, +v.rem, cur?.arg.startsWith('appts/') ? get(cur.arg) : null), p = f.querySelector('#buzz'); if (p.textContent !== s) p.textContent = s;
+}
 document.addEventListener('submit', async e => {
  e.preventDefault(); const f = e.target, n = f.dataset.f, b = f.querySelector('[type=submit]'); if (!F[n] || f.busy) return;
  f.busy = true; b.disabled = true; const mineCur = cur, arg = cur?.arg || '', v = Object.fromEntries(new FormData(f)); let er; failed = '';
@@ -796,7 +727,8 @@ function seed(phase, r){
   L('m', {k:'med', t:n - 7 * HR, mid:'m1', name:'Sample medicine', dose:'1 tablet'});
   [...Array(5)].forEach((_, i) => { const t = n - (i + 1) * DAY; L('i' + i, {k:'in', t, pain:1, bleed:2, sleep:1, ate:1, water:i % 2, mood:null}); });
  } else [52, 40, 29, 17].forEach((m, i) => L('c' + i, {k:'con', t:n - m * MIN, end:n - m * MIN + (45 + i * 4) * 1000}));
- { const x = new Date(n + 3 * DAY); x.setHours(10, 30, 0, 0); DM.set('live/cal', {on:true, at:n, name:'Practice', ev:[{n:a ? 'Practice visit for Isabella' : 'Practice checkup', l:'Sample Clinic, 1 Example Street', t:x.getTime(), m:30}]}); }
+ const V = (id, d, h, name, who, note) => { const x = new Date(n + d * DAY); while ([0, 6].includes(x.getDay())) x.setDate(x.getDate() + 1); x.setHours(h, 30, 0, 0); const t = x.getTime(); DM.set(`appts/${id}`, {k:'appt', by:'partner', c:n - 9 * DAY, n:name, who, t, l:'Sample Clinic, 1 Example Street', note, rem:LEAD, ra:buzz(t, LEAD)?.at || 0}); };
+ V('v0', -4, 9, a ? 'Pediatrician' : 'Checkup', a ? 'isabella' : 'mama', ''); V('v1', 3, 10, a ? 'Pediatrician' : 'Checkup', a ? 'isabella' : 'mama', 'A practice note: bring the insurance card.'); V('v2', 12, 14, a ? 'Checkup' : 'Pediatrician', a ? 'mama' : 'isabella', '');
  sides();
 }
 /* what each side starts with, added the first time it's opened. Everything else carries over, so an ask from Mom shows up for Dad */
@@ -820,6 +752,7 @@ const TOURS = {
   {tab:'today', at:'#needs', x:'When you need something, one tap here asks Dad. It goes straight to his phone.'},
   {tab:'today', at:'#t-warn', x:'If something ever feels wrong, this button shows you when to call. It’s on your Today page.'},
   {tab:'signs', x:'This is the page it opens. Calls are one tap from here, and you never need to be sure before you call.'},
+  {tab:'calendar', at:'#next', x:'Your appointments live here, with the next one at the top. You and Dad see the same ones, and both get a reminder.'},
   {tab:'today', at:'nav', x:'These four buttons take you around. Today always brings you home.'}]},
  labor:{role:'mama', phase:'before', name:'When labor starts', end:'Start, stop, and it does the counting. Dad can run it for you too.', s:[
   {tab:'timer', at:'#t-con', x:'When you feel a contraction start, you’ll tap this big circle.', show:() => demoCon(null)},
@@ -833,7 +766,7 @@ const TOURS = {
   {tab:'today', at:'#slp', x:'You and Dad both get a gentle reminder when it’s time to eat or nap again. You can change them in Settings, under Reminders.'},
   {tab:'today', at:'#t-med', x:'Medicine keeps track of what you took and when, so nobody has to remember at 3am.'},
   {tab:'recovery', at:'#moodc', x:'Your moods show up here. The app keeps them to you unless you choose to share one.'},
-  {tab:'journal', at:'#jr', x:'And this is for the sweet bits. Photos and videos you add show up for Dad too, and his for you.'}]},
+  {tab:'calendar', at:'#next', x:'And this is where appointments live, yours and Isabella’s. The next one is always at the top.'}]},
  mate:{role:'partner', phase:'after', name:'Show me around', any:'Show Dad around', end:'Turn on alerts so your phone buzzes when she asks. Alerts can be late, so for anything urgent she should still call.', s:[
   {tab:'today', at:'#reqs', x:'When she asks for something, it lands here. “On it” lets her know you saw it.', show:() => demoNeed(0)},
   {tab:'today', at:'#reqs', x:'Once she has it, “Done” clears it from your list.', show:() => demoNeed(1)},
@@ -841,10 +774,11 @@ const TOURS = {
   {tab:'today', at:'#love', x:'You can send her something sweet from here, any time.'},
   {tab:'today', at:'#t-dia', x:'You can log things for her too, like a diaper. She’ll see it on her phone.'},
   {tab:'today', at:'#t-feed', x:'You and Mom both get a gentle reminder when it’s time to eat or nap again. You can change them in Settings, under Reminders.'},
+  {tab:'calendar', at:'#addv', x:'Add a visit here and it shows up on her phone too. You both get a reminder the day before.'},
   {tab:'today', at:'#t-warn', x:'Learn this page now, before you need it. You may notice a sign before she does.'}]}
 };
 function startTour(k){ close(); seed(TOURS[k].phase, TOURS[k].role); tour = {k, i:0}; $('#toast').textContent = ''; showStep(); }
-function showStep(){ const s = TOURS[tour.k].s[tour.i]; s.show?.(); tab = s.tab; tour.fresh = true; render(); }
+function showStep(){ const s = TOURS[tour.k].s[tour.i]; s.show?.(); tab = s.tab; calM = calD = ''; tour.fresh = true; render(); }
 function step(d){ if (!tour) return; const n = tour.i + d, s = TOURS[tour.k].s; if (n < 0) return; if (n >= s.length) { const k = tour.k; LS.set('mi-t-' + k, '1'); tour = null; render(); return open('tourend', k); } tour.i = n; showStep(); }
 function spot(){
  const c = $('#coach'); document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot')); document.body.classList.toggle('coach', !!tour);
